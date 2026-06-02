@@ -201,82 +201,48 @@ swapDevices = [{
   ];
   networking.wireless.enable = true;
 
-  services.restic.backups.msi-backup = {
-    initialize = true;
-    repository = "b2:msi-backup-5d841ca7-4eac-455d-9f12-8ab57a33eb36:msi-backup-5d841ca7-4eac-455d-9f12-8ab57a33eb36";
-    backupPrepareCommand = "${pkgs.restic}/bin/restic unlock --remove-all || true";
-    environmentFile = toString (
-      pkgs.writeText "restic-b2.env" ''
-        B2_ACCOUNT_KEY=${secrets.B2_ACCOUNT_KEY}
-        B2_ACCOUNT_ID=${secrets.B2_ACCOUNT_ID}
-        RESTIC_PASSWORD=${secrets.RESTIC_PASSWORD}
-      ''
-    );
-    paths = [
-      "/home"
-    ];
-    timerConfig = {
-      OnCalendar = "weekly";
-      Persistent = true;
-    };
-    runCheck = true;
-    progressFps = 0.1;
-  };
-
   services.swapspace.enable = true;
 
-  systemd.services.restic-forget-container-backup = {
-    description = "Restic forget/prune and cache cleanup for container-backup-homelab";
-    serviceConfig = {
-      Type = "oneshot";
-      EnvironmentFile = toString (
-        pkgs.writeText "restic-b2.env" ''
-          B2_ACCOUNT_KEY=${secrets.B2_ACCOUNT_KEY}
-          B2_ACCOUNT_ID=${secrets.B2_ACCOUNT_ID}
-          RESTIC_PASSWORD=${secrets.RESTIC_PASSWORD}
-        ''
-      );
-      ExecStart = [
-        "${pkgs.restic}/bin/restic --repo b2:container-backup-homelab:container-backup-homelab forget --prune --group-by \"\" --keep-last 1 --keep-tag undying"
-        "${pkgs.restic}/bin/restic cache --cleanup"
-      ];
-    };
-  };
-
-  systemd.timers.restic-forget-container-backup = {
-    description = "Weekly restic forget/prune for container-backup-homelab";
-    wantedBy = [ "timers.target" ];
-    timerConfig = {
-      OnCalendar = "weekly";
-      Persistent = true;
-    };
-  };
-
-  systemd.services.restic-prune-msi-backup = {
-    description = "Restic prune and cache cleanup for msi-backup";
+  systemd.services.rclone-b2-sync = {
+    description = "rclone encrypted sync to Backblaze B2";
     after = [ "network-online.target" ];
     wants = [ "network-online.target" ];
 
+    script = ''
+      mkdir -p /run/rclone
+      PASS=$(${pkgs.rclone}/bin/rclone obscure "${secrets.RCLONE_CRYPT_PASSWORD}")
+      SALT=$(${pkgs.rclone}/bin/rclone obscure "${secrets.RCLONE_CRYPT_SALT}")
+
+      cat > /run/rclone/rclone-b2.conf <<RCLONEEOF
+      [b2]
+      type = b2
+      account = ${secrets.B2_ACCOUNT_ID}
+      key = ${secrets.B2_ACCOUNT_KEY}
+
+      [b2-crypt]
+      type = crypt
+      remote = b2:msi-backup-5d841ca7-4eac-455d-9f12-8ab57a33eb36
+      filename_encryption = standard
+      directory_name_encryption = true
+      password = $PASS
+      password2 = $SALT
+      RCLONEEOF
+
+      chmod 600 /run/rclone/rclone-b2.conf
+
+      ${pkgs.rclone}/bin/rclone sync /home b2-crypt:home \
+        --config /run/rclone/rclone-b2.conf --transfers 4 --log-level INFO
+    '';
+
     serviceConfig = {
       Type = "oneshot";
-      EnvironmentFile = toString (
-        pkgs.writeText "restic-b2.env" ''
-          B2_ACCOUNT_KEY=${secrets.B2_ACCOUNT_KEY}
-          B2_ACCOUNT_ID=${secrets.B2_ACCOUNT_ID}
-          RESTIC_PASSWORD=${secrets.RESTIC_PASSWORD}
-        ''
-      );
+      TimeoutStartSec = "36000";
     };
-
-    script = ''
-      ${pkgs.restic}/bin/restic --repo b2:msi-backup-5d841ca7-4eac-455d-9f12-8ab57a33eb36:msi-backup-5d841ca7-4eac-455d-9f12-8ab57a33eb36 \
-        forget --prune --group-by "" --keep-last 1 --keep-tag undying
-      ${pkgs.restic}/bin/restic cache --cleanup
-    '';
+    restartIfChanged = false;
+    stopIfChanged = false;
   };
 
-  systemd.timers.restic-prune-msi-backup = {
-    description = "Weekly restic prune for msi-backup";
+  systemd.timers.rclone-b2-sync = {
     wantedBy = [ "timers.target" ];
     timerConfig = {
       OnCalendar = "weekly";
