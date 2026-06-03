@@ -7,16 +7,19 @@
   pkgs,
   lib,
   inputs,
+  pkgs-2605,
   ...
 }:
 let
   secrets = builtins.fromTOML (builtins.readFile ./secrets.toml);
 in
 {
-swapDevices = [{
-  device = "/var/lib/swapfile";
-  size = 16*1024; # 16 GiB
-}];
+  swapDevices = [
+    {
+      device = "/var/lib/swapfile";
+      size = 16 * 1024; # 16 GiB
+    }
+  ];
   imports = [
     ./hardware-configuration-msi.nix
     ./configuration.nix
@@ -134,7 +137,7 @@ swapDevices = [{
     hardinfo2 # System information and benchmarks for Linux systems
     vlc # Cross-platform media player and streaming server
     wayland-utils # Wayland utilities
-    signal-desktop
+    pkgs-2605.signal-desktop
     # spotify
     qbittorrent
     lutris
@@ -144,6 +147,7 @@ swapDevices = [{
     # inputs.nix-software-center.packages.${pkgs.stdenv.hostPlatform.system}.nix-software-center
     # vlc
     monero-gui
+    feather
     cemu
     qemu
     quickemu
@@ -164,6 +168,7 @@ swapDevices = [{
   #   kdePackages.ksystemlog # KDE SystemLog Application
   #   kdePackages.sddm-kcm # Configuration module for SDDM
   # ];
+  services.fwupd.enable = false;
   services.mullvad-vpn.enable = true;
   services.mullvad-vpn.package = pkgs.mullvad-vpn;
   networking.firewall.allowedTCPPorts = [ 57621 ];

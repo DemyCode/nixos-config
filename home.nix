@@ -1,11 +1,11 @@
-{ config, pkgs, lib, ... }:
+{ config, pkgs, lib, pkgs-2605, ... }:
 {
 
   home.stateVersion = "24.11"; # Please read the comment before changing.
 
   fonts.fontconfig.enable = true;
   home.packages = with pkgs; [
-    terraform
+    pkgs-2605.terraform
     opentofu
     vscode
     uv
