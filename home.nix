@@ -128,8 +128,8 @@
       nodejs
       zulu
       luajitPackages.luarocks_bootstrap
-      poetry
-      (python312.withPackages (
+      pkgs-2605.poetry
+      (pkgs-2605.python312.withPackages (
         ps: with ps; [
           pynvim
           jupyter

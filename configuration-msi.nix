@@ -175,7 +175,7 @@ in
   # ];
   services.fwupd.enable = false;
   services.mullvad-vpn.enable = true;
-  services.mullvad-vpn.package = pkgs.mullvad-vpn;
+  services.mullvad-vpn.gui.enable = true;
   networking.firewall.allowedTCPPorts = [ 57621 ];
   programs.appimage.enable = true;
   programs.appimage.binfmt = true;
