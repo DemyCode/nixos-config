@@ -152,7 +152,7 @@ in
     # inputs.nix-software-center.packages.${pkgs.stdenv.hostPlatform.system}.nix-software-center
     # vlc
     monero-gui
-    feather
+    pkgs-2605.feather
     cemu
     qemu
     quickemu
