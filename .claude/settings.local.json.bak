@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls:*)",
+      "Bash(nix show-derivation:*)",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); env=list\\(d.values\\(\\)\\)[0]['env']; print\\(env.get\\('passAsFile',''\\)\\); src=env.get\\('startScript',''\\); print\\(src[:3000] if src else 'no startScript'\\)\")",
+      "Bash(nix derivation:*)",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); env=list\\(d.values\\(\\)\\)[0]['env']; print\\(env.get\\('text','no text'\\)[:500]\\)\")",
+      "Bash(nix run:*)",
+      "Bash(rm init.lua)",
+      "Bash(mv init.lua.bak init.lua)",
+      "Bash(rm lazy-lock.json)",
+      "Bash(mv lazy-lock.json.bak lazy-lock.json)",
+      "Bash(rm lazyvim.json)",
+      "Bash(gh issue:*)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:api.github.com)",
+      "Read(//nix/store/**)",
+      "Bash(rm /home/nixos/nixos-config/starter/init.lua)",
+      "Bash(mv /home/nixos/nixos-config/starter/init.lua.bak /home/nixos/nixos-config/starter/init.lua)",
+      "Bash(nix eval *)",
+      "Read(//nix/var/nix/profiles/system/etc/**)",
+      "Bash(journalctl -xeu home-manager-nixos.service --no-pager -n 50)",
+      "Bash(gh api *)",
+      "Bash(nix --extra-experimental-features 'nix-command flakes' why-depends 'path:.#nixosConfigurations.\"msi\".config.system.build.toplevel' '/nix/store/361k9ylzwah2vnhn9rgg88sp6vsavn9q-qtwebengine-6.11.1.drv')"
+    ]
+  }
+}
+123

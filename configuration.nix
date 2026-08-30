@@ -10,7 +10,7 @@
   ...
 }:
 {
-  imports = [ ];
+  imports = [ inputs.hints.nixosModules.default ];
   networking.hostName = "nixos"; # Define your hostname.
   networking.networkmanager.enable = true;
 
@@ -36,7 +36,22 @@
   };
   nix.settings.experimental-features = "nix-command flakes";
   virtualisation.docker.enable = true;
+  hardware.bluetooth.enable = true;
+  hardware.bluetooth.powerOnBoot = true;
+  services.blueman.enable = true;
   nix.gc.automatic = true;
+
+  services.hints = {
+    enable = true;
+    users = [ "nixos" ];
+    package = inputs.hints.packages.${pkgs.stdenv.hostPlatform.system}.hints.overrideAttrs (old: {
+      postPatch = old.postPatch + ''
+        substituteInPlace hints/window_systems/plasmashell.py \
+          --replace-fail 'comm = "kwin_wayland"' 'comm = "plasma-kwin_wayland.service"' \
+          --replace-fail '"journalctl _COMM="' '"journalctl --user _SYSTEMD_USER_UNIT="'
+      '';
+    });
+  };
 
   # Open ports in the firewall.
   # networking.firewall.allowedTCPPorts = [ ... ];

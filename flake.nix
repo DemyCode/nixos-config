@@ -12,6 +12,20 @@
   inputs.nix-darwin.url = "github:nix-darwin/nix-darwin";
   inputs.nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
   inputs.nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
+  inputs.plasma-manager = {
+    url = "github:nix-community/plasma-manager";
+    inputs.nixpkgs.follows = "nixpkgs";
+    inputs.home-manager.follows = "home-manager";
+  };
+  inputs.hints = {
+    url = "github:DemyCode/hints";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
+  inputs.omarchy-nix = {
+    url = "github:henrysipp/omarchy-nix";
+    inputs.nixpkgs.follows = "nixpkgs";
+    inputs.home-manager.follows = "home-manager";
+  };
   # inputs.mac-app-util.url = "github:hraban/mac-app-util";
 
   outputs =
@@ -43,8 +57,8 @@
           home-manager.useGlobalPkgs = true;
           home-manager.useUserPackages = true;
           home-manager.users.nixos = home-manager-module;
-home-manager.backupFileExtension = "bak";
-          home-manager.extraSpecialArgs = { inherit pkgs-2605; };
+          home-manager.backupFileExtension = "bak";
+          home-manager.extraSpecialArgs = { inherit inputs pkgs-2605; };
         }
         nix-index-database.nixosModules.nix-index
       ];
@@ -54,7 +68,10 @@ home-manager.backupFileExtension = "bak";
     {
       nixosConfigurations = {
         asus = nixos-func ([ ./configuration-asus.nix ] ++ home-manager-func ./home-desktop.nix);
-        msi = nixos-func ([ ./configuration-msi.nix ] ++ home-manager-func ./home-desktop.nix);
+        msi = nixos-func ([ ./configuration-msi.nix ] ++ home-manager-func ./home-msi.nix);
+        msi-omarchy = nixos-func (
+          [ ./configuration-msi-omarchy.nix ] ++ home-manager-func ./home-msi-omarchy.nix
+        );
         wsl = nixos-func (
           [
             ./configuration-wsl.nix
@@ -92,6 +109,32 @@ home-manager.backupFileExtension = "bak";
           modules = [ ./home-mehdibekhtaoui.nix ];
         };
       };
+
+      devShells =
+        let
+          shellFor =
+            system:
+            let
+              pkgs = import nixpkgs {
+                inherit system;
+                config.allowUnfree = true;
+              };
+            in
+            {
+              default = pkgs.mkShell {
+                packages = with pkgs; [
+                  nixd
+                  nixfmt
+                  statix
+                  deadnix
+                ];
+              };
+            };
+        in
+        {
+          x86_64-linux = shellFor "x86_64-linux";
+          aarch64-darwin = shellFor "aarch64-darwin";
+        };
 
       darwinConfigurations."MacBook-Pro" = nix-darwin.lib.darwinSystem {
         system = "aarch64-darwin";
