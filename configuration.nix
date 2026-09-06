@@ -35,6 +35,7 @@
     ];
   };
   nix.settings.experimental-features = "nix-command flakes";
+  nix.settings.trusted-users = [ "nixos" ];
   virtualisation.docker.enable = true;
   hardware.bluetooth.enable = true;
   hardware.bluetooth.powerOnBoot = true;

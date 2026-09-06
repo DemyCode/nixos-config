@@ -17,6 +17,10 @@
     inputs.nixpkgs.follows = "nixpkgs";
     inputs.home-manager.follows = "home-manager";
   };
+  inputs.caelestia-shell = {
+    url = "github:caelestia-dots/shell";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
   inputs.hints = {
     url = "github:DemyCode/hints";
     inputs.nixpkgs.follows = "nixpkgs";
@@ -63,14 +67,18 @@
         nix-index-database.nixosModules.nix-index
       ];
       # Use this for all other targets
-      # nixos-anywhere --flake .#generic --generate-hardware-config nixos-generate-config ./hardware-configuration.nix <hostname>
+      # nixos-anywhere --flake .#bigscreen --generate-hardware-config nixos-generate-config ./hardware-configuration.nix <hostname>
     in
     {
       nixosConfigurations = {
+        bigscreen = nixos-func [ ./configuration-bigscreen.nix ];
         asus = nixos-func ([ ./configuration-asus.nix ] ++ home-manager-func ./home-desktop.nix);
         msi = nixos-func ([ ./configuration-msi.nix ] ++ home-manager-func ./home-msi.nix);
         msi-omarchy = nixos-func (
           [ ./configuration-msi-omarchy.nix ] ++ home-manager-func ./home-msi-omarchy.nix
+        );
+        msi-caelestia = nixos-func (
+          [ ./configuration-msi-caelestia.nix ] ++ home-manager-func ./home-msi-caelestia.nix
         );
         wsl = nixos-func (
           [

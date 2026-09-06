@@ -14,6 +14,7 @@ let
   secrets = builtins.fromTOML (builtins.readFile ./secrets.toml);
 in
 {
+  hardware.enableRedistributableFirmware = true;
   swapDevices = [
     {
       device = "/var/lib/swapfile";
@@ -209,7 +210,6 @@ in
     "adbusers"
     "kvm"
   ];
-  networking.wireless.enable = true;
 
   services.swapspace.enable = true;
 

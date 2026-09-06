@@ -1,0 +1,263 @@
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
+let
+  sshKeys = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKvYHd7f0EtUlYac8iisoYdnnqW1J6HFoJddHJPtfz6t mehdi@HEL-DF-9F2PK63"
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFQADV9Bz8wBDUpV31xw5IOv04PlEJ5x11cp/VQjx3l6 nixos@nixos"
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK4KqHP17dqZURgVG7NwJ4sRoPVpmmNb3fMhGiWD529z nixos@nixos"
+  ];
+
+  tvIcons = pkgs.runCommand "tv-icons" { } ''
+    mkdir -p $out/share/icons/hicolor/scalable/apps
+    for i in youtube netflix amazon jellyfin; do
+      cp ${pkgs.papirus-icon-theme}/share/icons/Papirus/64x64/apps/$i.svg \
+        $out/share/icons/hicolor/scalable/apps/$i.svg
+    done
+  '';
+
+  tvUserAgent = "Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) Version/6.0 TV Safari/537.36";
+
+  chromiumTv =
+    url:
+    "${pkgs.writeShellScript "chromium-tv" ''
+      export LIBGL_ALWAYS_SOFTWARE=1
+      exec ${pkgs.chromium}/bin/chromium \
+        --ozone-platform=wayland \
+        --kiosk \
+        --disable-gpu \
+        --enable-spatial-navigation \
+        --password-store=basic \
+        --no-first-run \
+        --user-agent="${tvUserAgent}" \
+        "${url}"
+    ''}";
+
+  firefoxTv =
+    url:
+    "${pkgs.writeShellScript "firefox-tv" ''
+      export MOZ_ENABLE_WAYLAND=1
+      export LIBGL_ALWAYS_SOFTWARE=1
+      exec ${pkgs.firefox}/bin/firefox --kiosk "${url}"
+    ''}";
+
+
+  youtubeTv = pkgs.makeDesktopItem {
+    name = "youtube-tv";
+    desktopName = "YouTube";
+    comment = "YouTube TV interface, arrow-key navigable";
+    exec = chromiumTv "https://www.youtube.com/tv";
+    icon = "youtube";
+    categories = [ "AudioVideo" "Video" ];
+  };
+
+  netflixTv = pkgs.makeDesktopItem {
+    name = "netflix-tv";
+    desktopName = "Netflix";
+    comment = "Netflix";
+    exec = firefoxTv "https://www.netflix.com";
+    icon = "netflix";
+    categories = [ "AudioVideo" "Video" ];
+  };
+
+  primeTv = pkgs.makeDesktopItem {
+    name = "primevideo-tv";
+    desktopName = "Prime Video";
+    comment = "Amazon Prime Video";
+    exec = firefoxTv "https://www.primevideo.com";
+    icon = "amazon";
+    categories = [ "AudioVideo" "Video" ];
+  };
+
+  jellyfinTvScript = pkgs.writeShellScript "jellyfin-tv" ''
+    export LIBGL_ALWAYS_SOFTWARE=1
+    for f in "$HOME"/.local/share/jellyfin-desktop/profiles/*/jellyfin-desktop.conf; do
+      [ -e "$f" ] || continue
+      ${pkgs.gnused}/bin/sed -i 's|"webMode": "desktop"|"webMode": "tv"|' "$f"
+    done
+    exec ${pkgs.jellyfin-media-player}/bin/jellyfin-desktop --fullscreen --tv
+  '';
+
+  jellyfinTv = pkgs.makeDesktopItem {
+    name = "jellyfin-tv";
+    desktopName = "Jellyfin";
+    comment = "Jellyfin, TV mode";
+    exec = "${jellyfinTvScript}";
+    icon = "jellyfin";
+    categories = [ "AudioVideo" "Video" ];
+  };
+
+  kwalletrc = pkgs.writeText "kwalletrc" ''
+    [Wallet]
+    Enabled=false
+    First Use=false
+  '';
+
+  tvAudio = pkgs.writeShellScriptBin "tv-audio" ''
+    set -u
+    for _ in $(${pkgs.coreutils}/bin/seq 1 60); do
+      if ${pkgs.pulseaudio}/bin/pactl info >/dev/null 2>&1; then
+        break
+      fi
+      ${pkgs.coreutils}/bin/sleep 2
+    done
+    ${pkgs.pulseaudio}/bin/pactl set-sink-mute @DEFAULT_SINK@ 0 || true
+    ${pkgs.pulseaudio}/bin/pactl set-sink-volume @DEFAULT_SINK@ 100% || true
+  '';
+
+  bigscreenSession = pkgs.writeShellScriptBin "bigscreen-session" ''
+    set -u
+    export XDG_SESSION_TYPE=wayland
+    export XDG_CURRENT_DESKTOP=KDE
+    exec ${pkgs.kdePackages.plasma-workspace}/libexec/plasma-dbus-run-session-if-needed \
+      ${pkgs.kdePackages.plasma-bigscreen}/bin/plasma-bigscreen-wayland
+  '';
+in
+{
+  imports = [ ./hardware-configuration-bigscreen.nix ];
+
+  boot.loader.grub.enable = true;
+  boot.loader.grub.device = "/dev/sda";
+  boot.loader.timeout = 10;
+  boot.kernelParams = [ "quiet" ];
+  boot.kernelModules = [ "nouveau" ];
+  boot.blacklistedKernelModules = [ "ast" ];
+  boot.kernelPackages = pkgs.linuxPackages_6_6;
+
+  networking.hostName = "bigscreen";
+  networking.networkmanager.enable = true;
+
+  time.timeZone = "Europe/Paris";
+  i18n.defaultLocale = "en_US.UTF-8";
+
+  services.xserver.xkb.layout = "fr";
+  console.useXkbConfig = true;
+
+  nixpkgs.config.allowUnfree = true;
+  hardware.enableRedistributableFirmware = true;
+  nix.settings.experimental-features = "nix-command flakes";
+  nix.gc.automatic = true;
+
+  services.openssh = {
+    enable = true;
+    settings.PermitRootLogin = "prohibit-password";
+  };
+  users.users.root.openssh.authorizedKeys.keys = sshKeys;
+  networking.firewall.allowedTCPPorts = [ 22 ];
+
+  hardware.graphics = {
+    enable = true;
+    enable32Bit = true;
+    extraPackages = with pkgs; [
+      libva-vdpau-driver
+      libvdpau-va-gl
+    ];
+  };
+
+  services.pulseaudio.enable = false;
+  security.rtkit.enable = true;
+  services.pipewire = {
+    enable = true;
+    alsa.enable = true;
+    alsa.support32Bit = true;
+    pulse.enable = true;
+  };
+
+  hardware.bluetooth.enable = true;
+  hardware.bluetooth.powerOnBoot = true;
+
+  services.desktopManager.plasma6.enable = true;
+  programs.kdeconnect.enable = true;
+  environment.plasma6.excludePackages = with pkgs.kdePackages; [
+    ark
+    baloo-widgets
+    discover
+    dolphin
+    dolphin-plugins
+    elisa
+    ffmpegthumbs
+    gwenview
+    kate
+    khelpcenter
+    konsole
+    krdp
+    ktexteditor
+    kwin-x11
+    okular
+    plasma-browser-integration
+    qrca
+    union
+  ];
+
+
+  users.users.tv = {
+    isNormalUser = true;
+    description = "Media";
+    openssh.authorizedKeys.keys = sshKeys;
+    extraGroups = [
+      "wheel"
+      "video"
+      "render"
+      "audio"
+      "input"
+      "networkmanager"
+    ];
+  };
+
+  systemd.user.services.tv-audio = {
+    description = "Unmute and set default audio sink to full volume";
+    wantedBy = [ "default.target" ];
+    after = [ "pipewire-pulse.service" ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStart = "${tvAudio}/bin/tv-audio";
+    };
+  };
+
+  security.pam.services.login.kwallet.enable = lib.mkForce false;
+  security.pam.services.kde.kwallet.enable = lib.mkForce false;
+
+  systemd.tmpfiles.rules = [
+    "d /home/tv/.config 0755 tv users -"
+    "C /home/tv/.config/kwalletrc 0644 tv users - ${kwalletrc}"
+  ];
+
+  services.greetd = {
+    enable = true;
+    settings = {
+      default_session = {
+        command = "${bigscreenSession}/bin/bigscreen-session";
+        user = "tv";
+      };
+    };
+  };
+
+  systemd.services.greetd.serviceConfig = {
+    Restart = lib.mkForce "always";
+    RestartSec = 3;
+  };
+
+  environment.systemPackages = [
+    bigscreenSession
+    tvAudio
+    youtubeTv
+    netflixTv
+    primeTv
+    tvIcons
+    pkgs.kdePackages.plasma-bigscreen
+    jellyfinTv
+    pkgs.freetube
+    pkgs.chromium
+    pkgs.firefox
+    pkgs.pulseaudio
+    pkgs.alsa-utils
+    pkgs.pciutils
+    pkgs.libva-utils
+  ];
+
+  system.stateVersion = "26.05";
+}
