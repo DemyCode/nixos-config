@@ -72,20 +72,11 @@ let
     categories = [ "AudioVideo" "Video" ];
   };
 
-  jellyfinTvScript = pkgs.writeShellScript "jellyfin-tv" ''
-    export LIBGL_ALWAYS_SOFTWARE=1
-    for f in "$HOME"/.local/share/jellyfin-desktop/profiles/*/jellyfin-desktop.conf; do
-      [ -e "$f" ] || continue
-      ${pkgs.gnused}/bin/sed -i 's|"webMode": "desktop"|"webMode": "tv"|' "$f"
-    done
-    exec ${pkgs.jellyfin-media-player}/bin/jellyfin-desktop --fullscreen --tv
-  '';
-
-  jellyfinTv = pkgs.makeDesktopItem {
-    name = "jellyfin-tv";
+  jellyfinWebTv = pkgs.makeDesktopItem {
+    name = "jellyfin-web-tv";
     desktopName = "Jellyfin";
-    comment = "Jellyfin, TV mode";
-    exec = "${jellyfinTvScript}";
+    comment = "Jellyfin TV interface, arrow-key navigable";
+    exec = chromiumTv "http://jellyfin.mehdibekhtaoui.com/web/";
     icon = "jellyfin";
     categories = [ "AudioVideo" "Video" ];
   };
@@ -133,7 +124,32 @@ in
   time.timeZone = "Europe/Paris";
   i18n.defaultLocale = "en_US.UTF-8";
 
-  services.xserver.xkb.layout = "fr";
+  environment.etc."firefox/policies/policies.json".text = builtins.toJSON {
+    policies = {
+      DisableTelemetry = true;
+      DisableFirefoxStudies = true;
+      OverrideFirstRunPage = "";
+      OverridePostUpdatePage = "";
+      DontCheckDefaultBrowser = true;
+      Preferences = {
+        "media.eme.enabled" = {
+          Value = true;
+          Status = "locked";
+        };
+        "media.gmp-widevinecdm.enabled" = {
+          Value = true;
+          Status = "locked";
+        };
+        "media.gmp-widevinecdm.visible" = {
+          Value = true;
+          Status = "locked";
+        };
+      };
+    };
+  };
+
+  services.xserver.xkb.layout = "us,fr";
+  services.xserver.xkb.options = "grp:alt_shift_toggle";
   console.useXkbConfig = true;
 
   nixpkgs.config.allowUnfree = true;
@@ -146,7 +162,11 @@ in
     settings.PermitRootLogin = "prohibit-password";
   };
   users.users.root.openssh.authorizedKeys.keys = sshKeys;
-  networking.firewall.allowedTCPPorts = [ 22 ];
+  networking.firewall.allowedTCPPorts = [
+    22
+    5354
+  ];
+  networking.firewall.allowedUDPPorts = [ 5353 ];
 
   hardware.graphics = {
     enable = true;
@@ -207,6 +227,17 @@ in
     ];
   };
 
+  systemd.user.services.spotifyd = {
+    description = "Spotify Connect endpoint, controlled from your phone";
+    wantedBy = [ "default.target" ];
+    after = [ "pipewire-pulse.service" ];
+    serviceConfig = {
+      ExecStart = "${pkgs.spotifyd}/bin/spotifyd --no-daemon --device-name Bigscreen --device-type tv --backend pulseaudio --zeroconf-port 5354";
+      Restart = "always";
+      RestartSec = 10;
+    };
+  };
+
   systemd.user.services.tv-audio = {
     description = "Unmute and set default audio sink to full volume";
     wantedBy = [ "default.target" ];
@@ -249,7 +280,7 @@ in
     primeTv
     tvIcons
     pkgs.kdePackages.plasma-bigscreen
-    jellyfinTv
+    jellyfinWebTv
     pkgs.freetube
     pkgs.chromium
     pkgs.firefox
