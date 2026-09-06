@@ -87,6 +87,40 @@ let
     First Use=false
   '';
 
+  tvCloseApp = pkgs.writeShellScript "tv-close-app" ''
+    ${pkgs.procps}/bin/pkill -f chromium || true
+    ${pkgs.procps}/bin/pkill -f firefox || true
+    exit 0
+  '';
+
+  tvRemoteButtons = pkgs.writeShellScriptBin "tv-remote-buttons" ''
+    set -u
+    cfgdir="$HOME/.config/kdeconnect"
+    [ -d "$cfgdir" ] || exit 0
+    cmds='{"11111111_1111_1111_1111_111111111111":{"name":"YouTube","command":"${chromiumTv "https://www.youtube.com/tv"}"},"22222222_2222_2222_2222_222222222222":{"name":"Netflix","command":"${firefoxTv "https://www.netflix.com"}"},"33333333_3333_3333_3333_333333333333":{"name":"Prime Video","command":"${firefoxTv "https://www.primevideo.com"}"},"44444444_4444_4444_4444_444444444444":{"name":"Jellyfin","command":"${chromiumTv "http://jellyfin.mehdibekhtaoui.com/web/"}"},"55555555_5555_5555_5555_555555555555":{"name":"Twitch","command":"${chromiumTv "https://www.twitch.tv"}"},"66666666_6666_6666_6666_666666666666":{"name":"Close app","command":"${tvCloseApp}"}}'
+    n=0
+    for d in "$cfgdir"/*/; do
+      id=$(${pkgs.coreutils}/bin/basename "$d")
+      case "$id" in
+        *[!0-9a-f]* | "") continue ;;
+      esac
+      ${pkgs.coreutils}/bin/mkdir -p "$d/kdeconnect_runcommand"
+      ${pkgs.coreutils}/bin/printf '[Plugins]\nkdeconnect_runcommandEnabled=true\n' > "$d/config"
+      esc=$(printf '%s' "$cmds" | ${pkgs.gnused}/bin/sed 's/"/\\"/g')
+      ${pkgs.coreutils}/bin/printf '[General]\ncommands="@ByteArray(%s)"\n' "$esc" > "$d/kdeconnect_runcommand/config"
+      echo "configured device $id"
+      n=$((n+1))
+    done
+    echo "$n device(s) configured"
+    ${pkgs.procps}/bin/pkill -u "$(${pkgs.coreutils}/bin/id -un)" -f kdeconnectd || true
+    for _ in $(${pkgs.coreutils}/bin/seq 1 30); do
+      ${pkgs.procps}/bin/pgrep -u "$(${pkgs.coreutils}/bin/id -un)" -f kdeconnectd >/dev/null || break
+      ${pkgs.coreutils}/bin/sleep 1
+    done
+    ${pkgs.kdePackages.kdeconnect-kde}/bin/kdeconnect-cli -l --refresh >/dev/null 2>&1 || true
+    echo "kdeconnect daemon restarted so it re-reads the commands"
+  '';
+
   tvAudio = pkgs.writeShellScriptBin "tv-audio" ''
     set -u
     for _ in $(${pkgs.coreutils}/bin/seq 1 60); do
@@ -238,6 +272,17 @@ in
     };
   };
 
+  systemd.user.services.tv-remote-buttons = {
+    description = "Populate KDE Connect Run Command buttons for paired phones";
+    wantedBy = [ "default.target" ];
+    after = [ "graphical-session.target" ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStart = "${tvRemoteButtons}/bin/tv-remote-buttons";
+    };
+  };
+
   systemd.user.services.tv-audio = {
     description = "Unmute and set default audio sink to full volume";
     wantedBy = [ "default.target" ];
@@ -275,6 +320,7 @@ in
   environment.systemPackages = [
     bigscreenSession
     tvAudio
+    tvRemoteButtons
     youtubeTv
     netflixTv
     primeTv
