@@ -97,6 +97,9 @@ let
     set -u
     cfgdir="$HOME/.config/kdeconnect"
     [ -d "$cfgdir" ] || exit 0
+    if [ -f "$cfgdir/config" ]; then
+      ${pkgs.gnused}/bin/sed -i '/^customDevices=/d' "$cfgdir/config"
+    fi
     cmds='{"11111111_1111_1111_1111_111111111111":{"name":"YouTube","command":"${chromiumTv "https://www.youtube.com/tv"}"},"22222222_2222_2222_2222_222222222222":{"name":"Netflix","command":"${firefoxTv "https://www.netflix.com"}"},"33333333_3333_3333_3333_333333333333":{"name":"Prime Video","command":"${firefoxTv "https://www.primevideo.com"}"},"44444444_4444_4444_4444_444444444444":{"name":"Jellyfin","command":"${chromiumTv "http://jellyfin.mehdibekhtaoui.com/web/"}"},"55555555_5555_5555_5555_555555555555":{"name":"Twitch","command":"${chromiumTv "https://www.twitch.tv"}"},"66666666_6666_6666_6666_666666666666":{"name":"Close app","command":"${tvCloseApp}"},"77777777_7777_7777_7777_777777777777":{"name":"Turn off","command":"${pkgs.systemd}/bin/systemctl poweroff"}}'
     n=0
     for d in "$cfgdir"/*/; do
@@ -188,7 +191,7 @@ in
 
   nixpkgs.config.allowUnfree = true;
   hardware.enableRedistributableFirmware = true;
-  nix.settings.experimental-features = "nix-command flakes";
+  nix.settings.experimental-features = [ "nix-command" "flakes" ];
   nix.gc.automatic = true;
 
   services.openssh = {

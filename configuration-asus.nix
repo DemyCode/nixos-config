@@ -61,7 +61,7 @@
     package = config.boot.kernelPackages.nvidiaPackages.beta;
   };
 
-  nix.settings.experimental-features = "nix-command flakes";
+  nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
   # Open ports in the firewall.
   # networking.firewall.allowedTCPPorts = [ ... ];
