@@ -12,6 +12,13 @@
 }:
 let
   secrets = builtins.fromTOML (builtins.readFile ./secrets.toml);
+  llama-cpp-rpc = (
+    pkgs.llama-cpp.override {
+      cudaSupport = true;
+      rpcSupport = true;
+      # Add any other support flags you need (e.g., vulkanSupport = false)
+    }
+  );
 in
 {
   hardware.enableRedistributableFirmware = true;
@@ -114,7 +121,10 @@ in
   programs.fish.enable = true;
   environment.systemPackages = with pkgs; [
     jdk25
-    ollama-cuda
+    # ollama-cuda
+    # llama-cpp-vulkan
+    # llama-cpp-cuda.packages.x86_64-linux.llama-cpp-cuda
+    # llama-cpp-rpc
     lmstudio
     prismlauncher
     # KDE
@@ -212,6 +222,36 @@ in
   ];
 
   services.swapspace.enable = true;
+
+  # services.llama-cpp = {
+  #   enable = true;
+  #   package = llama-cpp-rpc;
+  #   settings = {
+  #     host = "0.0.0.0";
+  #     port = 8080;
+  #     hf-repo = "unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_XL";
+  #     ctx-size = 98304;
+  #     ubatch-size = 512;
+  #     parallel = 1;
+  #     gpu-layers = 99;
+  #     n-cpu-ffn = 99;
+  #     flash-attn = "on";
+  #     cache-type-k = "q8_0";
+  #     cache-type-v = "q8_0";
+  #     fit = "off";
+  #     load-mode = "none";
+  #     no-mmproj = true;
+  #     temp = 1;
+  #     top-k = 20;
+  #     top-p = 0.95;
+  #     min-p = 0;
+  #     repeat-penalty = 1;
+  #     presence-penalty = 0;
+  #     jinja = true;
+  #     reasoning-effort = "xhigh";
+  #     reasoning-preserve = true;
+  #   };
+  # };
 
   systemd.services.rclone-b2-sync = {
     description = "rclone encrypted sync to Backblaze B2";

@@ -40,7 +40,6 @@
       nixos-wsl,
       nix-index-database,
       nix-darwin,
-      # mac-app-util,
       ...
     }@inputs:
     let
