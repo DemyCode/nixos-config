@@ -126,7 +126,12 @@ in
     # llama-cpp-cuda.packages.x86_64-linux.llama-cpp-cuda
     # llama-cpp-rpc
     lmstudio
-    prismlauncher
+    (symlinkJoin {
+      name = "prismlauncher";
+      paths = [ prismlauncher ];
+      nativeBuildInputs = [ makeWrapper ];
+      postBuild = "wrapProgram $out/bin/prismlauncher --set __GL_THREADED_OPTIMIZATIONS 0";
+    })
     # KDE
     libvirt
     kdePackages.discover # Optional: Install if you use Flatpak or fwupd firmware update sevice
