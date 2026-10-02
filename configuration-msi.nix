@@ -54,12 +54,6 @@ in
     LC_TIME = "fr_FR.UTF-8";
   };
 
-  nixpkgs.overlays = [ inputs.nix-cachyos-kernel.overlays.default ];
-  boot.kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-latest;
-
-  nix.settings.substituters = [ "https://attic.xuyh0120.win/lantian" ];
-  nix.settings.trusted-public-keys = [ "lantian:EeAUQ+W+6r7EtwnmYjeVwx5kOGEBpjlBfPlzGlTNvHc=" ];
-
   services.xserver.enable = true;
   services.displayManager.sddm.enable = true;
   services.displayManager.sddm.wayland.enable = true;
@@ -109,6 +103,12 @@ in
     };
   };
   hardware.xone.enable = true;
+  boot.kernelPackages = pkgs.linuxPackages_latest;
+  services.udev.packages = [
+    (pkgs.writeTextDir "lib/udev/rules.d/70-xbox-bluetooth-hidraw.rules" ''
+      KERNEL=="hidraw*", KERNELS=="*045E:*", MODE="0660", TAG+="uaccess"
+    '')
+  ];
 
   hardware.nvidia = {
     modesetting.enable = true;
