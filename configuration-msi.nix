@@ -192,6 +192,11 @@ in
   services.fwupd.enable = false;
   services.mullvad-vpn.enable = true;
   services.mullvad-vpn.gui.enable = true;
+  services.cloudflare-warp.enable = true;
+  systemd.services.cloudflare-warp = {
+    wantedBy = lib.mkForce [ ];
+    conflicts = [ "mullvad-daemon.service" ];
+  };
   networking.firewall.allowedTCPPorts = [ 57621 ];
   programs.appimage.enable = true;
   programs.appimage.binfmt = true;
