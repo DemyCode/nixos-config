@@ -12,6 +12,7 @@
 }:
 let
   secrets = builtins.fromTOML (builtins.readFile ./secrets.toml);
+  strata = pkgs.callPackage ./strata.nix { };
   llama-cpp-rpc = (
     pkgs.llama-cpp.override {
       cudaSupport = true;
@@ -110,6 +111,7 @@ in
     '')
   ];
 
+  hardware.nvidia-container-toolkit.enable = true;
   hardware.nvidia = {
     modesetting.enable = true;
     powerManagement.enable = true;
@@ -126,6 +128,7 @@ in
     # llama-cpp-cuda.packages.x86_64-linux.llama-cpp-cuda
     # llama-cpp-rpc
     lmstudio
+    strata
     (symlinkJoin {
       name = "prismlauncher";
       paths = [ prismlauncher ];
