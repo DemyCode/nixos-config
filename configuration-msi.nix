@@ -87,6 +87,10 @@ in
   };
 
   programs.steam.enable = true;
+  programs.obs-studio = {
+    enable = true;
+    enableVirtualCamera = true;
+  };
 
   # Nvidia setup
   services.xserver.videoDrivers = [ "nvidia" ];

@@ -41,6 +41,9 @@
   hardware.bluetooth.powerOnBoot = true;
   services.blueman.enable = true;
   nix.gc.automatic = true;
+  nix.gc.options = "--delete-older-than 14d";
+  nix.settings.auto-optimise-store = true;
+  systemd.coredump.settings.Coredump.MaxUse = "2G";
 
   services.hints = {
     enable = true;
