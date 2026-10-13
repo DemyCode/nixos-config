@@ -36,13 +36,13 @@ let
 in
 cuda.backendStdenv.mkDerivation (finalAttrs: {
   pname = "strata";
-  version = "0.1.40.4";
+  version = "0.1.44";
 
   src = fetchFromGitHub {
     owner = "Niko1221";
     repo = "Strata";
-    rev = "6674a0065fb96bacde33e3eb10f91a1df86f95f2";
-    hash = "sha256-F9e6Uq92DA9L1WTTrfPaVjQsNCLZACAQJ+g3CYYocmo=";
+    rev = "ed4773eb7c8f1f1531ba2bc70e0e1987de2661af";
+    hash = "sha256-Yjlu2tRBYrabTp/hZvZh4QECJZSTJe8Bh2P6MqvQdX0=";
   };
 
   nativeBuildInputs = [
@@ -71,14 +71,6 @@ cuda.backendStdenv.mkDerivation (finalAttrs: {
   patches = [ ./strata-nan-guard.diff ];
 
   postPatch = ''
-    substituteInPlace src/kernels/cuda/iq_kernels.cu \
-      --replace-fail 'const float d = amax / 127.0f;' \
-                     'const float d = q8_1_finite(amax / 127.0f);' \
-      --replace-fail 'const int8_t q = amax == 0.0f ? 0 : roundf(xi / d);' \
-                     'const int8_t q = q8_1_quant(xi, d, amax);' \
-      --replace-fail 'if (iqs == 0) y[ib].ds = make_half2(d, sum);' \
-                     'if (iqs == 0) y[ib].ds = q8_1_ds(d, sum);'
-
     substituteInPlace src/kernels/cuda/kv_q8.cu \
       --replace-fail 'const uint16_t sbits = f16_from_f32(amax / 127.0f);' \
                      'const uint16_t sbits = f16_from_f32(fabsf(amax / 127.0f) > 65504.0f ? (amax < 0.0f ? -65504.0f : 65504.0f) : amax / 127.0f);'
