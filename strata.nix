@@ -7,10 +7,12 @@
   context ? 65536,
   port ? 8080,
   vramReserveMib ? 1500,
+  adaptAsync ? false,
 }:
 
 let
   engine = callPackage ./strata-package.nix { };
+  extraArgs = builtins.toJSON (if adaptAsync then [ "--adapt-async" "1" ] else [ ]);
   python = "${engine.serverPython}/bin/python3";
   tools = "${engine}/share/strata/tools";
   share = "${engine}/share/strata";
@@ -78,6 +80,7 @@ writeShellApplication {
       --arg ple "$models/${shard2}" \
       --arg rt "$rt" \
       --argjson port ${toString port} \
+      --argjson extra '${extraArgs}' \
       '{
         exe: $exe,
         args: [
@@ -94,7 +97,7 @@ writeShellApplication {
           "--kv", "int8",
           "--resident-experts",
           "--vram-reserve-mib", "${toString vramReserveMib}"
-        ],
+        ] + $extra,
         cwd: $data,
         tokenizer: ($pack + "/tokenizer"),
         model_name: "qwen3.8-flash-next-coder-iq1_m",
