@@ -12,11 +12,7 @@
 }:
 let
   secrets = builtins.fromTOML (builtins.readFile ./secrets.toml);
-  strata = pkgs.callPackage ./strata.nix {
-    context = 32768;
-    vramReserveMib = 964;
-    adaptAsync = true;
-  };
+  strata = pkgs.callPackage ./strata.nix { };
   llama-cpp-rpc = (
     pkgs.llama-cpp.override {
       cudaSupport = true;
@@ -36,12 +32,6 @@ in
   imports = [
     ./hardware-configuration-msi.nix
     ./configuration.nix
-  ];
-
-  nixpkgs.overlays = [
-    (final: prev: {
-      cloud-hypervisor = final.callPackage ./cloud-hypervisor-package.nix { };
-    })
   ];
 
   # Bootloader.
@@ -140,7 +130,7 @@ in
     # ollama-cuda
     # llama-cpp-vulkan
     # llama-cpp-cuda.packages.x86_64-linux.llama-cpp-cuda
-    llama-cpp-rpc
+    # llama-cpp-rpc
     lmstudio
     strata
     (symlinkJoin {
