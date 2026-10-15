@@ -41,8 +41,8 @@ cuda.backendStdenv.mkDerivation (finalAttrs: {
   src = fetchFromGitHub {
     owner = "Niko1221";
     repo = "Strata";
-    rev = "ed4773eb7c8f1f1531ba2bc70e0e1987de2661af";
-    hash = "sha256-Yjlu2tRBYrabTp/hZvZh4QECJZSTJe8Bh2P6MqvQdX0=";
+    rev = "296b59d2f73c8f04a805df29c2fa97655adace78";
+    hash = "sha256-Jfo2uldtyXW8Y/wQxA7WcYwtmzCGAOaXgnlMSo7K9LE=";
   };
 
   nativeBuildInputs = [
