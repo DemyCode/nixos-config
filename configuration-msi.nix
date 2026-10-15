@@ -11,7 +11,7 @@
   ...
 }:
 let
-  secrets = builtins.fromTOML (builtins.readFile ./secrets.toml);
+  secrets = inputs.secrets.secrets;
   strata = pkgs.callPackage ./strata.nix { };
   llama-cpp-rpc = (
     pkgs.llama-cpp.override {

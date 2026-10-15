@@ -29,6 +29,7 @@
     inputs.nixpkgs.follows = "nixpkgs";
     inputs.home-manager.follows = "home-manager";
   };
+  inputs.secrets.url = "path:/home/nixos/secrets";
   # inputs.mac-app-util.url = "github:hraban/mac-app-util";
 
   outputs =

@@ -758,7 +758,20 @@
         "nixpkgs": "nixpkgs_2",
         "nixpkgs-2605": "nixpkgs-2605",
         "omarchy-nix": "omarchy-nix",
-        "plasma-manager": "plasma-manager"
+        "plasma-manager": "plasma-manager",
+        "secrets": "secrets"
+      }
+    },
+    "secrets": {
+      "locked": {
+        "lastModified": 1792074238,
+        "narHash": "sha256-IJdKRoAF2HMnR6ZwhLELO2vZPM9x8nntxNJ+e6dgxLI=",
+        "path": "/home/nixos/secrets",
+        "type": "path"
+      },
+      "original": {
+        "path": "/home/nixos/secrets",
+        "type": "path"
       }
     },
     "systems": {
