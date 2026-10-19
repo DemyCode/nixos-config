@@ -12,7 +12,10 @@
 }:
 let
   secrets = inputs.secrets.secrets;
-  strata = pkgs.callPackage ./strata.nix { };
+  strata = pkgs.callPackage ./strata.nix {
+    context = 131072;
+    kvGrow = true;
+  };
   llama-cpp-rpc = (
     pkgs.llama-cpp.override {
       cudaSupport = true;

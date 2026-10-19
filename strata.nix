@@ -7,6 +7,7 @@
   context ? 65536,
   port ? 8080,
   vramReserveMib ? 1500,
+  kvGrow ? false,
 }:
 
 let
@@ -78,6 +79,7 @@ writeShellApplication {
       --arg ple "$models/${shard2}" \
       --arg rt "$rt" \
       --argjson port ${toString port} \
+      --argjson kvGrow ${if kvGrow then "true" else "false"} \
       '{
         exe: $exe,
         args: [
@@ -94,7 +96,7 @@ writeShellApplication {
           "--kv", "int8",
           "--resident-experts",
           "--vram-reserve-mib", "${toString vramReserveMib}"
-        ],
+        ] + (if $kvGrow then [ "--kv-grow" ] else [] end),
         cwd: $data,
         tokenizer: ($pack + "/tokenizer"),
         model_name: "qwen3.8-flash-next-coder-iq1_m",
