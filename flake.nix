@@ -7,7 +7,6 @@
   inputs.nixos-wsl.url = "github:nix-community/NixOS-WSL";
   inputs.nix-index-database.url = "github:nix-community/nix-index-database";
   inputs.nix-index-database.inputs.nixpkgs.follows = "nixpkgs";
-  # Use `github:nix-darwin/nix-darwin/nix-darwin-25.05` to use Nixpkgs 25.05.
   inputs.nix-darwin.url = "github:nix-darwin/nix-darwin";
   inputs.nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
   inputs.plasma-manager = {
@@ -30,114 +29,67 @@
   };
   inputs.hermes-agent.url = "github:NousResearch/hermes-agent";
   inputs.secrets.url = "path:/home/nixos/secrets";
-  # inputs.mac-app-util.url = "github:hraban/mac-app-util";
 
   outputs =
     {
-      self,
       nixpkgs,
       home-manager,
-      nixos-wsl,
-      nix-index-database,
       nix-darwin,
       ...
     }@inputs:
     let
-      nixos-func =
-        modules:
-        (nixpkgs.lib.nixosSystem {
+      pkgsFor =
+        system:
+        import nixpkgs {
+          inherit system;
+          config.allowUnfree = true;
+        };
+      nixos =
+        host:
+        nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
-          modules = modules;
+          modules = [ host ];
           specialArgs = { inherit inputs; };
-        });
-      home-manager-func = home-manager-module: [
-        home-manager.nixosModules.home-manager
+        };
+      home =
+        module:
+        home-manager.lib.homeManagerConfiguration {
+          pkgs = pkgsFor "x86_64-linux";
+          modules = [ module ];
+        };
+      shell =
+        system:
+        let
+          pkgs = pkgsFor system;
+        in
         {
-          home-manager.useGlobalPkgs = true;
-          home-manager.useUserPackages = true;
-          home-manager.users.nixos = home-manager-module;
-          home-manager.backupFileExtension = "bak";
-          home-manager.extraSpecialArgs = { inherit inputs; };
-        }
-        nix-index-database.nixosModules.nix-index
-      ];
-      # Use this for all other targets
-      # nixos-anywhere --flake .#bigscreen --generate-hardware-config nixos-generate-config ./hardware-configuration.nix <hostname>
+          default = pkgs.mkShell {
+            packages = with pkgs; [
+              nixd
+              nixfmt
+              statix
+              deadnix
+            ];
+          };
+        };
     in
     {
       nixosConfigurations = {
-        bigscreen = nixos-func [ ./configuration-bigscreen.nix ];
-        asus = nixos-func ([ ./configuration-asus.nix ] ++ home-manager-func ./home-desktop.nix);
-        msi = nixos-func ([ ./configuration-msi.nix ] ++ home-manager-func ./home-msi.nix);
-        msi-omarchy = nixos-func (
-          [ ./configuration-msi-omarchy.nix ] ++ home-manager-func ./home-msi-omarchy.nix
-        );
-        msi-caelestia = nixos-func (
-          [ ./configuration-msi-caelestia.nix ] ++ home-manager-func ./home-msi-caelestia.nix
-        );
-        wsl = nixos-func (
-          [
-            ./configuration-wsl.nix
-            nixos-wsl.nixosModules.default
-          ]
-          ++ home-manager-func ./home-wsl.nix
-        );
-      };
-      homeConfigurations = {
-        "nixos" = home-manager.lib.homeManagerConfiguration {
-          pkgs = import nixpkgs {
-            system = "x86_64-linux";
-            config = {
-              allowUnfree = true;
-            };
-          };
-          modules = [ ./home-wsl.nix ];
-        };
-        "jovyan" = home-manager.lib.homeManagerConfiguration {
-          pkgs = import nixpkgs {
-            system = "x86_64-linux";
-            config = {
-              allowUnfree = true;
-            };
-          };
-          modules = [ ./home-jovyan.nix ];
-        };
-        "mehdibekhtaoui" = home-manager.lib.homeManagerConfiguration {
-          pkgs = import nixpkgs {
-            system = "x86_64-linux";
-            config = {
-              allowUnfree = true;
-            };
-          };
-          modules = [ ./home-mehdibekhtaoui.nix ];
-        };
+        bigscreen = nixos ./hosts/bigscreen;
+        asus = nixos ./hosts/asus;
+        msi = nixos ./hosts/msi;
+        msi-omarchy = nixos ./hosts/msi-omarchy;
+        msi-caelestia = nixos ./hosts/msi-caelestia;
+        wsl = nixos ./hosts/wsl;
       };
 
-      devShells =
-        let
-          shellFor =
-            system:
-            let
-              pkgs = import nixpkgs {
-                inherit system;
-                config.allowUnfree = true;
-              };
-            in
-            {
-              default = pkgs.mkShell {
-                packages = with pkgs; [
-                  nixd
-                  nixfmt
-                  statix
-                  deadnix
-                ];
-              };
-            };
-        in
-        {
-          x86_64-linux = shellFor "x86_64-linux";
-          aarch64-darwin = shellFor "aarch64-darwin";
-        };
+      homeConfigurations = {
+        nixos = home ./home/wsl.nix;
+        jovyan = home ./home/jovyan.nix;
+        mehdibekhtaoui = home ./home/mehdibekhtaoui.nix;
+      };
+
+      devShells = nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-darwin" ] shell;
 
       darwinConfigurations."MacBook-Pro" = nix-darwin.lib.darwinSystem {
         system = "aarch64-darwin";
@@ -149,21 +101,7 @@
           };
         };
         specialArgs = { inherit inputs; };
-        modules = [
-          ./configuration-darwin.nix
-          # mac-app-util.darwinModules.default
-          home-manager.darwinModules.home-manager
-          {
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.users.admPX-MQ4LQGK4QM = import ./home-darwin.nix;
-            home-manager.sharedModules = [
-              # mac-app-util.homeManagerModules.default
-            ];
-            # Optionally, use home-manager.extraSpecialArgs to pass
-            # arguments to home.nix
-          }
-        ];
+        modules = [ ./hosts/darwin ];
       };
     };
 }
