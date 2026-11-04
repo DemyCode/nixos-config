@@ -8,7 +8,6 @@
     # librewolf
     tor-browser
     thunderbird
-    opencode
     jellyfin-desktop
     appflowy
     spotify

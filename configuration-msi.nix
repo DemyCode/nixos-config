@@ -7,7 +7,6 @@
   pkgs,
   lib,
   inputs,
-  pkgs-2605,
   ...
 }:
 let
@@ -25,6 +24,7 @@ let
   );
 in
 {
+  nixpkgs.config.problems.handlers."gtk+".broken = "warn";
   hardware.enableRedistributableFirmware = true;
   swapDevices = [
     {
@@ -135,6 +135,7 @@ in
     # llama-cpp-cuda.packages.x86_64-linux.llama-cpp-cuda
     # llama-cpp-rpc
     lmstudio
+    slack
     strata
     (symlinkJoin {
       name = "prismlauncher";
@@ -168,7 +169,7 @@ in
     hardinfo2 # System information and benchmarks for Linux systems
     vlc # Cross-platform media player and streaming server
     wayland-utils # Wayland utilities
-    pkgs-2605.signal-desktop
+    signal-desktop
     # spotify
     qbittorrent
     lutris
@@ -178,7 +179,7 @@ in
     # inputs.nix-software-center.packages.${pkgs.stdenv.hostPlatform.system}.nix-software-center
     # vlc
     monero-gui
-    pkgs-2605.feather
+    feather
     cemu
     qemu
     quickemu
@@ -186,6 +187,10 @@ in
     (pkgs.makeAutostartItem {
       name = "mullvad-vpn";
       package = pkgs.mullvad-vpn;
+    })
+    (pkgs.makeAutostartItem {
+      name = "org.qbittorrent.qBittorrent";
+      package = pkgs.qbittorrent;
     })
   ];
   # environment.plasma6.excludePackages = with pkgs; [

@@ -3,7 +3,6 @@
   pkgs,
   lib,
   inputs,
-  pkgs-2605,
   ...
 }:
 {

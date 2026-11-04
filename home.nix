@@ -1,11 +1,11 @@
-{ config, pkgs, lib, pkgs-2605, ... }:
+{ config, pkgs, lib, ... }:
 {
 
   home.stateVersion = "24.11"; # Please read the comment before changing.
 
   fonts.fontconfig.enable = true;
   home.packages = with pkgs; [
-    pkgs-2605.terraform
+    terraform
     opentofu
     vscode
     uv
@@ -13,7 +13,11 @@
     p7zip
     eza
     gource
-    opencode
+    (opencode.overrideAttrs (old: {
+      node_modules = old.node_modules.overrideAttrs {
+        outputHash = "sha256-prx9dX7kUvs/E3zopkaPk5LXh3xJAy5sZeum/W8L7cA=";
+      };
+    }))
     claude-code
     p7zip
     rsync
@@ -128,8 +132,8 @@
       nodejs
       zulu
       luajitPackages.luarocks_bootstrap
-      pkgs-2605.poetry
-      (pkgs-2605.python312.withPackages (
+      poetry
+      (python3.withPackages (
         ps: with ps; [
           pynvim
           jupyter

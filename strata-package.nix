@@ -36,13 +36,13 @@ let
 in
 cuda.backendStdenv.mkDerivation (finalAttrs: {
   pname = "strata";
-  version = "0.1.44";
+  version = "0.2.6";
 
   src = fetchFromGitHub {
     owner = "Niko1221";
     repo = "Strata";
-    rev = "296b59d2f73c8f04a805df29c2fa97655adace78";
-    hash = "sha256-Jfo2uldtyXW8Y/wQxA7WcYwtmzCGAOaXgnlMSo7K9LE=";
+    rev = "4b9e05a2a806a3fe24f7b2560d98626c37dade35";
+    hash = "sha256-HLlmKl+RDIP84KdifVUzduQ+ZN+51DbGaw9t+ITJkm8=";
   };
 
   nativeBuildInputs = [
@@ -68,8 +68,6 @@ cuda.backendStdenv.mkDerivation (finalAttrs: {
     "-DCMAKE_CUDA_COMPILER=${lib.getExe cuda.cuda_nvcc}"
   ];
 
-  patches = [ ./strata-nan-guard.diff ];
-
   postPatch = ''
     substituteInPlace src/kernels/cuda/kv_q8.cu \
       --replace-fail 'const uint16_t sbits = f16_from_f32(amax / 127.0f);' \
@@ -84,7 +82,7 @@ cuda.backendStdenv.mkDerivation (finalAttrs: {
     runHook preInstall
     mkdir -p $out/bin $out/share/strata
     install -Dm755 strata $out/bin/strata
-    cp -r ${finalAttrs.src}/serve ${finalAttrs.src}/tools ${finalAttrs.src}/data $out/share/strata/
+    cp -r ${finalAttrs.src}/serve ${finalAttrs.src}/tools ${finalAttrs.src}/data ${finalAttrs.src}/strata_control ${finalAttrs.src}/strata_cli $out/share/strata/
 
     substituteInPlace $out/share/strata/serve/server.py \
       --replace-fail \

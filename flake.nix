@@ -1,6 +1,5 @@
 {
   inputs.nixpkgs.url = "github:nixos/nixpkgs";
-  inputs.nixpkgs-2605.url = "github:nixos/nixpkgs/nixos-26.05";
   inputs.home-manager = {
     url = "github:nix-community/home-manager";
     inputs.nixpkgs.follows = "nixpkgs";
@@ -29,6 +28,7 @@
     inputs.nixpkgs.follows = "nixpkgs";
     inputs.home-manager.follows = "home-manager";
   };
+  inputs.hermes-agent.url = "github:NousResearch/hermes-agent";
   inputs.secrets.url = "path:/home/nixos/secrets";
   # inputs.mac-app-util.url = "github:hraban/mac-app-util";
 
@@ -43,16 +43,12 @@
       ...
     }@inputs:
     let
-      pkgs-2605 = import inputs.nixpkgs-2605 {
-        system = "x86_64-linux";
-        config.allowUnfree = true;
-      };
       nixos-func =
         modules:
         (nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
           modules = modules;
-          specialArgs = { inherit inputs pkgs-2605; };
+          specialArgs = { inherit inputs; };
         });
       home-manager-func = home-manager-module: [
         home-manager.nixosModules.home-manager
@@ -61,7 +57,7 @@
           home-manager.useUserPackages = true;
           home-manager.users.nixos = home-manager-module;
           home-manager.backupFileExtension = "bak";
-          home-manager.extraSpecialArgs = { inherit inputs pkgs-2605; };
+          home-manager.extraSpecialArgs = { inherit inputs; };
         }
         nix-index-database.nixosModules.nix-index
       ];
