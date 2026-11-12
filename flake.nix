@@ -28,6 +28,14 @@
     inputs.home-manager.follows = "home-manager";
   };
   inputs.hermes-agent.url = "github:NousResearch/hermes-agent";
+  inputs.strata-src = {
+    url = "github:Niko1221/Strata";
+    flake = false;
+  };
+  inputs.learnharness = {
+    url = "github:amosblomqvist/learnharness";
+    flake = false;
+  };
   inputs.secrets.url = "path:/home/nixos/secrets";
 
   outputs =

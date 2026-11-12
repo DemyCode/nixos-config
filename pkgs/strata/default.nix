@@ -1,6 +1,7 @@
 {
   lib,
   callPackage,
+  src,
   writeShellApplication,
   aria2,
   jq,
@@ -12,7 +13,7 @@
 }:
 
 let
-  engine = callPackage ./engine.nix { };
+  engine = callPackage ./engine.nix { inherit src; };
   python = "${engine.serverPython}/bin/python3";
   tools = "${engine}/share/strata/tools";
   share = "${engine}/share/strata";

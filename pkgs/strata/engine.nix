@@ -8,6 +8,7 @@
   python3,
   cudaPackages_13,
   autoAddDriverRunpath,
+  src,
   cudaArch ? "120",
 }:
 
@@ -36,14 +37,9 @@ let
 in
 cuda.backendStdenv.mkDerivation (finalAttrs: {
   pname = "strata";
-  version = "0.2.6";
+  version = "0-unstable-${src.shortRev}";
 
-  src = fetchFromGitHub {
-    owner = "Niko1221";
-    repo = "Strata";
-    rev = "4b9e05a2a806a3fe24f7b2560d98626c37dade35";
-    hash = "sha256-HLlmKl+RDIP84KdifVUzduQ+ZN+51DbGaw9t+ITJkm8=";
-  };
+  inherit src;
 
   nativeBuildInputs = [
     cmake
@@ -86,8 +82,8 @@ cuda.backendStdenv.mkDerivation (finalAttrs: {
 
     substituteInPlace $out/share/strata/serve/server.py \
       --replace-fail \
-        'err = {"error": {"type": "server_error", "message": f"{e}; the next request restarts it"}}' \
-        'err = {"error": {"type": "server_error", "message": f"server error: {e}; the next request restarts it"}}' \
+        'err = {"error": {"type": "server_error", "message": died_note(e)}}' \
+        'err = {"error": {"type": "server_error", "message": "server error: " + died_note(e)}}' \
       --replace-fail \
         'err = {"error": {"type": "server_error", "message": str(e)}}   # headers are sent, so no 400 now' \
         'err = {"error": {"type": "server_error", "message": "server error: " + str(e)}}   # headers are sent, so no 400 now'

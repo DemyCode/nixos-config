@@ -3,7 +3,6 @@
   imports = [
     ./base.nix
     ./audio.nix
-    ./nvidia.nix
   ];
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
@@ -12,5 +11,13 @@
   services.xserver.xkb = {
     layout = "us";
     variant = "";
+  };
+  services.xserver.videoDrivers = [ "nvidia" ];
+  hardware.graphics.enable = true;
+  hardware.nvidia = {
+    modesetting.enable = true;
+    powerManagement.finegrained = false;
+    open = true;
+    nvidiaSettings = true;
   };
 }

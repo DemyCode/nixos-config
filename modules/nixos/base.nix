@@ -1,8 +1,9 @@
+{ pkgs, inputs, ... }:
 {
   imports = [
     ./core.nix
     ./bluetooth.nix
-    ./hints.nix
+    inputs.hints.nixosModules.default
   ];
   networking.hostName = "nixos";
   programs.nix-ld.enable = true;
@@ -18,7 +19,22 @@
   nix.settings.auto-optimise-store = true;
   nix.gc.options = "--delete-older-than 14d";
   virtualisation.docker.enable = true;
-  services.blueman.enable = true;
   systemd.coredump.settings.Coredump.MaxUse = "2G";
   system.stateVersion = "24.11";
+
+  services.hints = {
+    enable = true;
+    users = [ "nixos" ];
+    package = inputs.hints.packages.${pkgs.stdenv.hostPlatform.system}.hints.overrideAttrs (old: {
+      makeWrapperArgs = builtins.filter (a: a != "\${gappsWrapperArgs[@]}") old.makeWrapperArgs;
+      preFixup = (old.preFixup or "") + ''
+        makeWrapperArgs+=("''${gappsWrapperArgs[@]}")
+      '';
+      postPatch = old.postPatch + ''
+        substituteInPlace hints/window_systems/plasmashell.py \
+          --replace-fail 'comm = "kwin_wayland"' 'comm = "plasma-kwin_wayland.service"' \
+          --replace-fail '"journalctl _COMM="' '"journalctl --user _SYSTEMD_USER_UNIT="'
+      '';
+    });
+  };
 }
