@@ -34,7 +34,6 @@ writeShellApplication {
     pack="$data/pack"
     mtp="$data/mtp"
     rt="$mtp/rt"
-    export STRATA_GGUF_PY=${engine.llama}/gguf-py
     mkdir -p "$models" "$pack" "$mtp"
 
     fetch() {

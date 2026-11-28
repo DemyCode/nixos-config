@@ -226,7 +226,7 @@ in
       qbittorrent
       lutris
       kitty
-      discord
+      vesktop
       cinny-desktop
       monero-gui
       feather
@@ -264,6 +264,7 @@ in
     wants = [ "network-online.target" ];
 
     script = ''
+      touch /var/lib/rclone-b2-sync/pending
       mkdir -p /run/rclone
       PASS=$(${rclone} obscure "${secrets.RCLONE_CRYPT_PASSWORD}")
       SALT=$(${rclone} obscure "${secrets.RCLONE_CRYPT_SALT}")
@@ -287,11 +288,21 @@ in
 
       ${rclone} sync /home b2-crypt:home \
         --config /run/rclone/rclone-b2.conf --transfers 4 --log-level INFO
+
+      rm -f /var/lib/rclone-b2-sync/pending
     '';
+
+    unitConfig = {
+      StartLimitIntervalSec = "1d";
+      StartLimitBurst = 3;
+    };
 
     serviceConfig = {
       Type = "oneshot";
       TimeoutStartSec = "36000";
+      StateDirectory = "rclone-b2-sync";
+      Restart = "on-failure";
+      RestartSec = "30min";
     };
     restartIfChanged = false;
     stopIfChanged = false;
@@ -302,6 +313,15 @@ in
     timerConfig = {
       OnCalendar = "weekly";
       Persistent = true;
+    };
+  };
+
+  systemd.timers.rclone-b2-sync-resume = {
+    wantedBy = [ "timers.target" ];
+    unitConfig.ConditionPathExists = "/var/lib/rclone-b2-sync/pending";
+    timerConfig = {
+      OnBootSec = "5min";
+      Unit = "rclone-b2-sync.service";
     };
   };
 }
