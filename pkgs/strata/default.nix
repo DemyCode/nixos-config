@@ -17,7 +17,7 @@ let
   python = "${engine.serverPython}/bin/python3";
   tools = "${engine}/share/strata/tools";
   share = "${engine}/share/strata";
-  repo = "https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-Coder-GGUF/resolve/5348543e0147355ac9cbcb031184a3546350988e/IQ1_M";
+  repo = "https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-Coder-GGUF/resolve/bba88856f8c3c0c9e40e45f82d05e228b814ac43/IQ1_M";
   shard1 = "Qwen3.8-Flash-Next-GSQ-RCO-IQ1_M-00001-of-00002.gguf";
   shard2 = "Qwen3.8-Flash-Next-GSQ-RCO-IQ1_M-00002-of-00002.gguf";
 in

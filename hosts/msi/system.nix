@@ -100,6 +100,12 @@ in
     conflicts = [ "mullvad-daemon.service" ];
   };
   services.swapspace.enable = true;
+  services.sunshine = {
+    enable = true;
+    autoStart = true;
+    capSysAdmin = true;
+    openFirewall = true;
+  };
   networking.firewall.allowedTCPPorts = [ 57621 ];
 
   users.groups.libvirtd.members = [ "your_username" ];

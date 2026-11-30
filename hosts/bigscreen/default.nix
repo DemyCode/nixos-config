@@ -11,6 +11,22 @@ let
     First Use=false
   '';
 
+  kscreenlockerrc = pkgs.writeText "kscreenlockerrc" ''
+    [Daemon]
+    Autolock=false
+    LockOnResume=false
+    Timeout=0
+  '';
+
+  powerdevilrc = pkgs.writeText "powerdevilrc" ''
+    [AC][Display]
+    DimDisplayWhenIdle=false
+    TurnOffDisplayWhenIdle=false
+
+    [AC][SuspendAndShutdown]
+    AutoSuspendAction=0
+  '';
+
   pactl = "${pkgs.pulseaudio}/bin/pactl";
 
   tvAudio = pkgs.writeShellScriptBin "tv-audio" ''
@@ -56,6 +72,15 @@ let
       exec ${pkgs.firefox}/bin/firefox --kiosk "${url}"
     ''}";
 
+  software =
+    name: cmd:
+    "${pkgs.writeShellScript name ''
+      export LIBGL_ALWAYS_SOFTWARE=1
+      export QT_QUICK_BACKEND=software
+      export QTWEBENGINE_CHROMIUM_FLAGS=--disable-gpu
+      exec ${cmd}
+    ''}";
+
   apps = [
     {
       id = "11111111_1111_1111_1111_111111111111";
@@ -85,15 +110,46 @@ let
       id = "44444444_4444_4444_4444_444444444444";
       name = "jellyfin-web-tv";
       desktopName = "Jellyfin";
-      comment = "Jellyfin TV interface, arrow-key navigable";
+      comment = "Jellyfin Desktop in TV mode, plays through mpv";
       icon = "jellyfin";
-      command = chromium "http://jellyfin.mehdibekhtaoui.com/web/";
+      command = "${pkgs.writeShellScript "jellyfin-tv" ''
+        export LIBGL_ALWAYS_SOFTWARE=1
+        export QT_QPA_PLATFORM=xcb
+        exec ${pkgs.jellyfin-desktop}/bin/jellyfin-desktop --tv --fullscreen
+      ''}";
+    }
+    {
+      id = "88888888_8888_8888_8888_888888888888";
+      name = "moonlight-tv";
+      desktopName = "PC Games";
+      comment = "Stream games from the MSI with Moonlight";
+      icon = "moonlight";
+      command = software "moonlight-tv" "${pkgs.moonlight-qt}/bin/moonlight";
+    }
+    {
+      id = "99999999_9999_9999_9999_999999999999";
+      name = "freetube-tv";
+      desktopName = "FreeTube";
+      comment = "Ad-free YouTube with SponsorBlock";
+      icon = "freetube";
+      command = software "freetube-tv" "${pkgs.freetube}/bin/freetube --ozone-platform=wayland --disable-gpu";
+    }
+    {
+      id = "77777777_7777_7777_7777_777777777777";
+      name = "tv-poweroff";
+      desktopName = "Turn off";
+      comment = "Shut the TV box down";
+      icon = "system-shutdown";
+      command = "${pkgs.systemd}/bin/systemctl poweroff";
     }
   ];
 
   closeApp = pkgs.writeShellScript "tv-close-app" ''
     ${pkgs.procps}/bin/pkill -f chromium || true
     ${pkgs.procps}/bin/pkill -f firefox || true
+    ${pkgs.procps}/bin/pkill -f jellyfin-desktop || true
+    ${pkgs.procps}/bin/pkill -f moonlight || true
+    ${pkgs.procps}/bin/pkill -f freetube || true
     exit 0
   '';
 
@@ -107,11 +163,6 @@ let
       id = "66666666_6666_6666_6666_666666666666";
       desktopName = "Close app";
       command = "${closeApp}";
-    }
-    {
-      id = "77777777_7777_7777_7777_777777777777";
-      desktopName = "Turn off";
-      command = "${pkgs.systemd}/bin/systemctl poweroff";
     }
   ];
 
@@ -216,12 +267,25 @@ in
   boot.kernelPackages = pkgs.linuxPackages_6_6;
 
   networking.hostName = "bigscreen";
+  networking.networkmanager.settings.connection."ethernet.wake-on-lan" = "64";
 
   services.xserver.xkb.layout = "us,fr";
   services.xserver.xkb.options = "grp:alt_shift_toggle";
   console.useXkbConfig = true;
 
   hardware.enableRedistributableFirmware = true;
+
+  hardware.xpadneo.enable = true;
+  hardware.uinput.enable = true;
+  hardware.bluetooth.settings = {
+    General = {
+      Privacy = "device";
+      JustWorksRepairing = "always";
+      Class = "0x000100";
+      FastConnectable = true;
+    };
+    Policy.AutoEnable = true;
+  };
 
   services.openssh.settings.PermitRootLogin = "prohibit-password";
   users.users.root.openssh.authorizedKeys.keys = [
@@ -231,8 +295,26 @@ in
   networking.firewall.allowedTCPPorts = [
     22
     5354
+    7000
+    7001
+    7100
   ];
-  networking.firewall.allowedUDPPorts = [ 5353 ];
+  networking.firewall.allowedUDPPorts = [
+    5353
+    6000
+    6001
+    7011
+  ];
+
+  services.avahi = {
+    enable = true;
+    nssmdns4 = true;
+    settings.publish = {
+      disable-publishing = false;
+      disable-user-service-publishing = false;
+      publish-addresses = true;
+    };
+  };
 
   hardware.graphics = {
     enable = true;
@@ -247,7 +329,6 @@ in
   environment.plasma6.excludePackages = with pkgs.kdePackages; [
     ark
     baloo-widgets
-    discover
     dolphin
     dolphin-plugins
     elisa
@@ -265,6 +346,35 @@ in
   ];
 
   programs.kdeconnect.enable = true;
+
+  services.flatpak.enable = true;
+
+  systemd.services.flathub = {
+    description = "Add Flathub, force software rendering for Flatpak apps, and keep them updated";
+    wantedBy = [ "multi-user.target" ];
+    wants = [ "network-online.target" ];
+    after = [ "network-online.target" ];
+    startAt = "daily";
+    path = [ pkgs.flatpak ];
+    script = ''
+      flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+      flatpak override --env=LIBGL_ALWAYS_SOFTWARE=1
+      flatpak update --noninteractive --assumeyes
+    '';
+    serviceConfig = {
+      Type = "oneshot";
+      Restart = "on-failure";
+      RestartSec = 60;
+    };
+  };
+
+  programs.chromium = {
+    enable = true;
+    extensions = [
+      "ddkjiahejlhfcafbddmgiahcphecmpfh"
+      "mnjggcdmjocbbbhaepdhchncahnbgone"
+    ];
+  };
 
   environment.etc."firefox/policies/policies.json".text = builtins.toJSON {
     policies = {
@@ -297,6 +407,7 @@ in
       "render"
       "audio"
       "input"
+      "uinput"
       "networkmanager"
     ];
   };
@@ -307,6 +418,22 @@ in
     after = [ "pipewire-pulse.service" ];
     serviceConfig = {
       ExecStart = "${pkgs.spotifyd}/bin/spotifyd --no-daemon --device-name Bigscreen --device-type tv --backend pulseaudio --zeroconf-port 5354";
+      Restart = "always";
+      RestartSec = 10;
+    };
+  };
+
+  systemd.user.services.uxplay = {
+    description = "AirPlay receiver for iPhone and Mac screen mirroring";
+    wantedBy = [ "graphical-session.target" ];
+    partOf = [ "graphical-session.target" ];
+    after = [
+      "graphical-session.target"
+      "pipewire-pulse.service"
+    ];
+    environment.LIBGL_ALWAYS_SOFTWARE = "1";
+    serviceConfig = {
+      ExecStart = "${pkgs.uxplay}/bin/uxplay -n Bigscreen -nh -p -fs -vs waylandsink";
       Restart = "always";
       RestartSec = 10;
     };
@@ -340,6 +467,8 @@ in
   systemd.tmpfiles.rules = [
     "d /home/tv/.config 0755 tv users -"
     "C /home/tv/.config/kwalletrc 0644 tv users - ${kwalletrc}"
+    "C+ /home/tv/.config/kscreenlockerrc 0644 tv users - ${kscreenlockerrc}"
+    "C+ /home/tv/.config/powerdevilrc 0644 tv users - ${powerdevilrc}"
   ];
 
   services.greetd = {
@@ -361,6 +490,9 @@ in
     pkgs.chromium
     pkgs.firefox
     pkgs.freetube
+    pkgs.jellyfin-desktop
+    pkgs.moonlight-qt
+    pkgs.uxplay
   ]
   ++ map desktopItem apps
   ++ [
