@@ -36,7 +36,10 @@
     url = "github:amosblomqvist/learnharness";
     flake = false;
   };
-  inputs.secrets.url = "path:/home/nixos/secrets";
+  inputs.secrets = {
+    url = "path:/home/nixos/secrets/secrets.toml";
+    flake = false;
+  };
 
   outputs =
     {

@@ -6,7 +6,7 @@
   ...
 }:
 let
-  secrets = inputs.secrets.secrets;
+  secrets = builtins.fromTOML (builtins.readFile inputs.secrets);
   rclone = "${pkgs.rclone}/bin/rclone";
 in
 {
