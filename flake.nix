@@ -19,6 +19,16 @@
     inputs.nixpkgs.follows = "nixpkgs";
   };
   inputs.hermes-agent.url = "github:NousResearch/hermes-agent";
+  inputs.dms.url = "github:duxlabs-dev/dux-shell";
+  inputs.noctalia.url = "github:noctalia-dev/noctalia";
+  inputs.caelestia-shell = {
+    url = "github:caelestia-dots/shell";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
+  inputs.caelestia-dots = {
+    url = "github:caelestia-dots/caelestia";
+    flake = false;
+  };
   inputs.strata-src = {
     url = "github:Niko1221/Strata";
     flake = false;
@@ -80,6 +90,9 @@
         bigscreen = nixos ./hosts/bigscreen;
         asus = nixos ./hosts/asus;
         msi = nixos ./hosts/msi;
+        msi-dux = nixos ./hosts/msi-dux;
+        msi-caelestia = nixos ./hosts/msi-caelestia;
+        msi-noctalia = nixos ./hosts/msi-noctalia;
         wsl = nixos ./hosts/wsl;
       };
 
