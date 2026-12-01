@@ -14,18 +14,9 @@
     inputs.nixpkgs.follows = "nixpkgs";
     inputs.home-manager.follows = "home-manager";
   };
-  inputs.caelestia-shell = {
-    url = "github:caelestia-dots/shell";
-    inputs.nixpkgs.follows = "nixpkgs";
-  };
   inputs.hints = {
     url = "github:DemyCode/hints";
     inputs.nixpkgs.follows = "nixpkgs";
-  };
-  inputs.omarchy-nix = {
-    url = "github:henrysipp/omarchy-nix";
-    inputs.nixpkgs.follows = "nixpkgs";
-    inputs.home-manager.follows = "home-manager";
   };
   inputs.hermes-agent.url = "github:NousResearch/hermes-agent";
   inputs.strata-src = {
@@ -89,8 +80,6 @@
         bigscreen = nixos ./hosts/bigscreen;
         asus = nixos ./hosts/asus;
         msi = nixos ./hosts/msi;
-        msi-omarchy = nixos ./hosts/msi-omarchy;
-        msi-caelestia = nixos ./hosts/msi-caelestia;
         wsl = nixos ./hosts/wsl;
       };
 
