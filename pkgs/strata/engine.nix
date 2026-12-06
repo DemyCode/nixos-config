@@ -59,22 +59,12 @@ cuda.backendStdenv.mkDerivation (finalAttrs: {
 
   postPatch = ''
     substituteInPlace engine/src/kernels/cuda/kv_q8.cu \
-      --replace-fail 'const uint16_t sbits = f16_from_f32(amax / 127.0f);' \
-                     'const uint16_t sbits = f16_from_f32(fabsf(amax / 127.0f) > 65504.0f ? (amax < 0.0f ? -65504.0f : 65504.0f) : amax / 127.0f);'
+      --replace-fail 'const uint16_t sbits = f16_from_f32(amax / (STRATA_KVF8_IS(fp8) ? kKvFp8Max : 127.0f));' \
+                     'const uint16_t sbits = f16_from_f32(fminf(amax / (STRATA_KVF8_IS(fp8) ? kKvFp8Max : 127.0f), 65504.0f));'
 
     substituteInPlace engine/src/prefill/kernels.cu \
-      --replace-fail 'const uint16_t sb = hf(amax / 127.0f);' \
-                     'const uint16_t sb = hf_sat(amax / 127.0f);'
-
-    # 4560d03: pinned.cu (strata_core) now calls strata::kernels::cpu::expert_layout() for the
-    # NUMA arena slices, but only strata_engine links strata_kernels_cpu (which defines it) —
-    # every other consumer of strata_core (strata-load/overlap/concurrent, the pinned_* and
-    # graph tests) dies at link time with an undefined reference. Hang the edge on strata_core
-    # itself so all consumers get it; no cycle (strata_kernels_cpu only pulls Threads, and
-    # strata_quant pulls nothing).
-    substituteInPlace engine/cmake/strata_gpu_engine.cmake \
-      --replace-fail 'target_link_libraries(strata_core PUBLIC strata_plan strata_warnings' \
-        'target_link_libraries(strata_core PUBLIC strata_plan strata_warnings strata_kernels_cpu'
+      --replace-fail 'const uint16_t sb = hf(amax / (STRATA_KVF8_IS(fp8) ? strata::kernels::kKvFp8Max : 127.0f));' \
+                     'const uint16_t sb = hf_sat(amax / (STRATA_KVF8_IS(fp8) ? strata::kernels::kKvFp8Max : 127.0f));'
   '';
 
   installPhase = ''

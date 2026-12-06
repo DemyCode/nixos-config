@@ -21,9 +21,47 @@
         enable = true;
         systemd.enable = false;
         cli.enable = true;
+        cli.settings.toggles = {
+          music.spotify.command = [ "spotify" ];
+          communication.discord = {
+            match = [ { class = "vesktop"; } ];
+            command = [ "vesktop" ];
+          };
+          sysmon.btop.command = [
+            "kitty"
+            "--class"
+            "btop"
+            "-T"
+            "btop"
+            "-e"
+            "btop"
+          ];
+        };
+        settings = {
+          appearance.transparency.enabled = true;
+          dashboard = {
+            showClockSeconds = false;
+            showDashboard = true;
+          };
+          general = {
+            apps.explorer = [ "dolphin" ];
+            idle.timeouts = [
+              {
+                timeout = 300;
+                idleAction = "lock";
+              }
+              {
+                timeout = 600;
+                idleAction = "dpms off";
+                returnAction = "dpms on";
+              }
+            ];
+          };
+        };
       };
 
       home.packages = with pkgs; [
+        btop
         cliphist
         wl-clipboard
         trash-cli
@@ -41,7 +79,7 @@
       xdg.configFile."caelestia/hypr-vars.lua".text = ''
         return {
             terminal = "kitty",
-            editor = "code",
+            editor = "kitty --class nvim-editor -e nvim",
             fileExplorer = "dolphin",
             cursorTheme = "breeze_cursors",
         }
@@ -51,6 +89,13 @@
         hl.on("hyprland.start", function()
             hl.exec_cmd("${pkgs.kdePackages.polkit-kde-agent-1}/libexec/polkit-kde-authentication-agent-1")
         end)
+
+        hl.window_rule({
+            match  = { class = "nvim-editor" },
+            float  = true,
+            size   = "(monitor_w*0.6) (monitor_h*0.7)",
+            center = true,
+        })
       '';
     };
 }
