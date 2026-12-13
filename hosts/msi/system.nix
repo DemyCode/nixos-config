@@ -44,7 +44,6 @@ in
     }
   ];
 
-  nixpkgs.config.problems.handlers."gtk+".broken = "warn";
   hardware.enableRedistributableFirmware = true;
 
   i18n.extraLocaleSettings = lib.genAttrs [
@@ -59,9 +58,6 @@ in
     "LC_TIME"
   ] (_: "fr_FR.UTF-8");
 
-  services.displayManager.sddm.enable = true;
-  services.displayManager.sddm.wayland.enable = true;
-  services.desktopManager.plasma6.enable = true;
   services.printing.enable = true;
 
   programs.steam.enable = true;
@@ -135,19 +131,15 @@ in
   };
   networking.firewall.allowedTCPPorts = [ 57621 ];
 
-  users.groups.libvirtd.members = [ "your_username" ];
+  users.groups.libvirtd.members = [ "nixos" ];
   virtualisation.libvirtd.enable = true;
   virtualisation.spiceUSBRedirection.enable = true;
-  users.users.nixos.extraGroups = [
-    "adbusers"
-    "kvm"
-  ];
+  users.users.nixos.extraGroups = [ "kvm" ];
 
   environment.systemPackages =
     with pkgs;
     [
       jdk25
-      lmstudio
       slack
       (buildNpmPackage {
         pname = "learnharness";
@@ -249,13 +241,11 @@ in
         nativeBuildInputs = [ makeWrapper ];
         postBuild = "wrapProgram $out/bin/prismlauncher --set __GL_THREADED_OPTIMIZATIONS 0";
       })
-      libvirt
       kdiff3
       hardinfo2
       vlc
       wayland-utils
       wl-clipboard
-      linuxKernel.packages.linux_zen.xone
       librewolf
       firefox
       signal-desktop
@@ -267,7 +257,6 @@ in
       monero-gui
       feather
       cemu
-      qemu
       quickemu
       ffmpeg
       (
@@ -608,18 +597,6 @@ in
         }
       )
     ]
-    ++ (with kdePackages; [
-      discover
-      kcalc
-      kcharselect
-      kclock
-      kcolorchooser
-      kolourpaint
-      ksystemlog
-      sddm-kcm
-      isoimagewriter
-      partitionmanager
-    ])
     ++ map makeAutostartItem [
       {
         name = "mullvad-vpn";

@@ -1,13 +1,16 @@
-{ lib, ... }:
+{ pkgs, config, ... }:
 {
   imports = [
     ../msi/system.nix
     ../../modules/nixos/home-manager.nix
-    ../../modules/nixos/plasma-only-in-kde.nix
   ];
 
   programs.hyprland.enable = true;
-  services.displayManager.defaultSession = lib.mkForce "hyprland";
+  services.greetd = {
+    enable = true;
+    useTextGreeter = true;
+    settings.default_session.command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --remember-session --asterisks --sessions ${config.services.displayManager.sessionData.desktops}/share/wayland-sessions";
+  };
 
   home-manager.users.nixos =
     { pkgs, inputs, ... }:
@@ -69,6 +72,8 @@
         hyprpicker
         pwvucontrol
         nerd-fonts.jetbrains-mono
+        kdePackages.dolphin
+        kdePackages.breeze
       ];
 
       xdg.configFile."hypr" = {

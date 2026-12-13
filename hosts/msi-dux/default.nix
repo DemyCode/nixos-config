@@ -1,14 +1,14 @@
-{ lib, inputs, ... }:
+{ inputs, ... }:
 {
   imports = [
     ../msi/system.nix
+    ../../modules/nixos/sddm.nix
     ../../modules/nixos/home-manager.nix
-    ../../modules/nixos/plasma-only-in-kde.nix
     inputs.dms.nixosModules.dank-material-shell
   ];
 
   programs.niri.enable = true;
-  services.displayManager.defaultSession = lib.mkForce "niri";
+  services.displayManager.defaultSession = "niri";
   programs.dank-material-shell.enable = true;
 
   home-manager.users.nixos =

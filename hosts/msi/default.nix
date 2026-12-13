@@ -1,7 +1,22 @@
+{ pkgs, ... }:
 {
   imports = [
     ./system.nix
+    ../../modules/nixos/sddm.nix
     ../../modules/nixos/home-manager.nix
+  ];
+  services.desktopManager.plasma6.enable = true;
+  environment.systemPackages = with pkgs.kdePackages; [
+    discover
+    kcalc
+    kcharselect
+    kclock
+    kcolorchooser
+    kolourpaint
+    ksystemlog
+    sddm-kcm
+    isoimagewriter
+    partitionmanager
   ];
   home-manager.users.nixos =
     {
