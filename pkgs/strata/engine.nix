@@ -57,6 +57,8 @@ cuda.backendStdenv.mkDerivation (finalAttrs: {
     "-DCMAKE_CUDA_COMPILER=${lib.getExe cuda.cuda_nvcc}"
   ];
 
+  buildFlags = [ "strata" ];
+
   postPatch = ''
     substituteInPlace engine/src/kernels/cuda/kv_q8.cu \
       --replace-fail 'const uint16_t sbits = f16_from_f32(amax / (STRATA_KVF8_IS(fp8) ? kKvFp8Max : 127.0f));' \

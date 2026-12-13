@@ -38,6 +38,15 @@
             discover_models = false;
             context_length = 131072;
           };
+          providers.strata-qwen4 = {
+            name = "Strata Qwen4";
+            api = "http://127.0.0.1:8080/v1";
+            transport = "chat_completions";
+            default_model = "qwen4-35b-a3b-compact";
+            models."qwen4-35b-a3b-compact" = { };
+            discover_models = false;
+            context_length = 131072;
+          };
         };
         environment.HERMES_API_TIMEOUT = "1800";
       };
