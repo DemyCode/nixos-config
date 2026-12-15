@@ -29,6 +29,15 @@
     url = "github:caelestia-dots/caelestia";
     flake = false;
   };
+  inputs.end4-dots = {
+    url = "git+https://github.com/end-4/dots-hyprland?submodules=1";
+    flake = false;
+  };
+  inputs.illogical-flake = {
+    url = "github:soymou/illogical-flake";
+    inputs.nixpkgs.follows = "nixpkgs";
+    inputs.dotfiles.follows = "end4-dots";
+  };
   inputs.strata-src = {
     url = "github:Niko1221/Strata";
     flake = false;
@@ -93,6 +102,8 @@
         msi-dux = nixos ./hosts/msi-dux;
         msi-caelestia = nixos ./hosts/msi-caelestia;
         msi-noctalia = nixos ./hosts/msi-noctalia;
+        msi-cosmic = nixos ./hosts/msi-cosmic;
+        msi-illogical = nixos ./hosts/msi-illogical;
         wsl = nixos ./hosts/wsl;
       };
 
