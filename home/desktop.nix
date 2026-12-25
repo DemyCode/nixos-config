@@ -8,6 +8,5 @@
     jellyfin-desktop
     appflowy
     spotify
-    opencode-desktop
   ];
 }

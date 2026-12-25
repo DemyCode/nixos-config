@@ -5,28 +5,6 @@
   ...
 }:
 let
-  kwalletrc = pkgs.writeText "kwalletrc" ''
-    [Wallet]
-    Enabled=false
-    First Use=false
-  '';
-
-  kscreenlockerrc = pkgs.writeText "kscreenlockerrc" ''
-    [Daemon]
-    Autolock=false
-    LockOnResume=false
-    Timeout=0
-  '';
-
-  powerdevilrc = pkgs.writeText "powerdevilrc" ''
-    [AC][Display]
-    DimDisplayWhenIdle=false
-    TurnOffDisplayWhenIdle=false
-
-    [AC][SuspendAndShutdown]
-    AutoSuspendAction=0
-  '';
-
   pactl = "${pkgs.pulseaudio}/bin/pactl";
 
   tvAudio = pkgs.writeShellScriptBin "tv-audio" ''
@@ -202,34 +180,25 @@ let
     done
   '';
 
-  remoteButtons = pkgs.writeShellScriptBin "tv-remote-buttons" ''
-    set -u
-    cfgdir="$HOME/.config/kdeconnect"
-    [ -d "$cfgdir" ] || exit 0
-    [ -f "$cfgdir/config" ] && ${pkgs.gnused}/bin/sed -i '/^customDevices=/d' "$cfgdir/config"
-    cmds='${commands}'
-    n=0
-    for d in "$cfgdir"/*/; do
-      id=$(${pkgs.coreutils}/bin/basename "$d")
-      case "$id" in
-        *[!0-9a-f]* | "") continue ;;
-      esac
-      ${pkgs.coreutils}/bin/mkdir -p "$d/kdeconnect_runcommand"
-      ${pkgs.coreutils}/bin/printf '[Plugins]\nkdeconnect_runcommandEnabled=true\n' > "$d/config"
-      esc=$(printf '%s' "$cmds" | ${pkgs.gnused}/bin/sed 's/"/\\"/g')
-      ${pkgs.coreutils}/bin/printf '[General]\ncommands="@ByteArray(%s)"\n' "$esc" > "$d/kdeconnect_runcommand/config"
-      echo "configured device $id"
-      n=$((n+1))
-    done
-    echo "$n device(s) configured"
-    ${pkgs.procps}/bin/pkill -u "$(${pkgs.coreutils}/bin/id -un)" -f kdeconnectd || true
-    for _ in $(${pkgs.coreutils}/bin/seq 1 30); do
-      ${pkgs.procps}/bin/pgrep -u "$(${pkgs.coreutils}/bin/id -un)" -f kdeconnectd >/dev/null || break
-      ${pkgs.coreutils}/bin/sleep 1
-    done
-    ${pkgs.kdePackages.kdeconnect-kde}/bin/kdeconnect-cli -l --refresh >/dev/null 2>&1 || true
-    echo "kdeconnect daemon restarted so it re-reads the commands"
-  '';
+  remoteButtons = pkgs.replaceVarsWith {
+    name = "tv-remote-buttons";
+    src = ./tv-remote-buttons.sh;
+    dir = "bin";
+    isExecutable = true;
+    replacements = {
+      shell = pkgs.runtimeShell;
+      path = lib.makeBinPath (
+        with pkgs;
+        [
+          coreutils
+          gnused
+          procps
+          kdePackages.kdeconnect-kde
+        ]
+      );
+      inherit commands;
+    };
+  };
 in
 {
   imports = [
@@ -466,9 +435,9 @@ in
 
   systemd.tmpfiles.rules = [
     "d /home/tv/.config 0755 tv users -"
-    "C /home/tv/.config/kwalletrc 0644 tv users - ${kwalletrc}"
-    "C+ /home/tv/.config/kscreenlockerrc 0644 tv users - ${kscreenlockerrc}"
-    "C+ /home/tv/.config/powerdevilrc 0644 tv users - ${powerdevilrc}"
+    "C /home/tv/.config/kwalletrc 0644 tv users - ${./kwalletrc}"
+    "C+ /home/tv/.config/kscreenlockerrc 0644 tv users - ${./kscreenlockerrc}"
+    "C+ /home/tv/.config/powerdevilrc 0644 tv users - ${./powerdevilrc}"
   ];
 
   services.greetd = {

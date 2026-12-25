@@ -22,6 +22,14 @@
       gcc
       julia-bin
       nixfmt
+      nixd
+      statix
+      marksman
+      just-lsp
+      rust-analyzer
+      rustc
+      rustfmt
+      clippy
       shfmt
       stylua
       lua

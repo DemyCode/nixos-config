@@ -81,26 +81,10 @@
         recursive = true;
       };
 
-      xdg.configFile."caelestia/hypr-vars.lua".text = ''
-        return {
-            terminal = "kitty",
-            editor = "kitty --class nvim-editor -e nvim",
-            fileExplorer = "dolphin",
-            cursorTheme = "breeze_cursors",
-        }
-      '';
+      xdg.configFile."caelestia/hypr-vars.lua".source = ./hypr-vars.lua;
 
-      xdg.configFile."caelestia/hypr-user.lua".text = ''
-        hl.on("hyprland.start", function()
-            hl.exec_cmd("${pkgs.kdePackages.polkit-kde-agent-1}/libexec/polkit-kde-authentication-agent-1")
-        end)
-
-        hl.window_rule({
-            match  = { class = "nvim-editor" },
-            float  = true,
-            size   = "(monitor_w*0.6) (monitor_h*0.7)",
-            center = true,
-        })
-      '';
+      xdg.configFile."caelestia/hypr-user.lua".source = pkgs.replaceVars ./hypr-user.lua {
+        polkitAgent = pkgs.kdePackages.polkit-kde-agent-1;
+      };
     };
 }

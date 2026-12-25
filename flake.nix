@@ -18,7 +18,6 @@
     url = "github:DemyCode/hints";
     inputs.nixpkgs.follows = "nixpkgs";
   };
-  inputs.hermes-agent.url = "github:NousResearch/hermes-agent";
   inputs.dms.url = "github:duxlabs-dev/dux-shell";
   inputs.noctalia.url = "github:noctalia-dev/noctalia";
   inputs.caelestia-shell = {
@@ -44,6 +43,14 @@
   };
   inputs.learnharness = {
     url = "github:amosblomqvist/learnharness";
+    flake = false;
+  };
+  inputs.vodka-src = {
+    url = "git+https://git.gtahub.st/skuza/vodka?ref=refs/tags/v0.7.7";
+    flake = false;
+  };
+  inputs.vodka-core = {
+    url = "path:/home/nixos/.local/share/vodka-core/vodka.exe";
     flake = false;
   };
   inputs.secrets = {

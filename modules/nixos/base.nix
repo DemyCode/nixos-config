@@ -23,7 +23,7 @@
   system.stateVersion = "24.11";
 
   services.hints = {
-    enable = true;
+    enable = false;
     users = [ "nixos" ];
     package = inputs.hints.packages.${pkgs.stdenv.hostPlatform.system}.hints.overrideAttrs (old: {
       makeWrapperArgs = builtins.filter (a: a != "\${gappsWrapperArgs[@]}") old.makeWrapperArgs;

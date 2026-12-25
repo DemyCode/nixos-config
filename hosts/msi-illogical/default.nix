@@ -11,47 +11,6 @@ let
     url = "${googleFonts}/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf";
     sha256 = "0wlzszxzq3wp6mjh7rv363m1lkzh3rskfh8z1xf6yhwkzkhnvbdc";
   };
-  layoutsLua = pkgs.writeText "illogical-layouts.lua" ''
-
-    local layouts = {
-        { name = "Main 2/3", config = { general = { layout = "master" }, master = { orientation = "left", mfact = 0.66 } } },
-        { name = "Centered", config = { general = { layout = "master" }, master = { orientation = "center", mfact = 0.5 } } },
-        { name = "Scrolling", config = { general = { layout = "scrolling" } } },
-        { name = "Dwindle", config = { general = { layout = "dwindle" } } },
-    }
-    local currentLayout = 1
-
-    hl.config({
-        master = { new_status = "slave", slave_count_for_center_master = 2, center_master_fallback = "left" },
-        scrolling = { column_width = 0.5, explicit_column_widths = "0.333, 0.5, 0.667, 1.0" },
-    })
-    hl.config(layouts[currentLayout].config)
-
-    local function cycleLayout(step)
-        currentLayout = (currentLayout - 1 + step) % #layouts + 1
-        hl.config(layouts[currentLayout].config)
-        hl.notification.create({ text = "Layout: " .. layouts[currentLayout].name, timeout = 1500 })
-    end
-
-    local function resizeMain(sign)
-        local layout = hl.get_config("general.layout")
-        if layout == "master" then
-            hl.dispatch(hl.dsp.layout("mfact " .. sign .. "0.05"))
-        elseif layout == "scrolling" then
-            hl.dispatch(hl.dsp.layout("colresize " .. sign .. "conf"))
-        else
-            hl.dispatch(hl.dsp.layout("splitratio " .. sign .. "0.1"))
-        end
-    end
-
-    hl.unbind("SUPER + Semicolon")
-    hl.unbind("SUPER + Apostrophe")
-    hl.bind("SUPER + CTRL + Space", function() cycleLayout(1) end, { description = "Window: Next layout" })
-    hl.bind("SUPER + CTRL + SHIFT + Space", function() cycleLayout(-1) end, { description = "Window: Previous layout" })
-    hl.bind("SUPER + Semicolon", function() resizeMain("-") end, { repeating = true, description = "Window: Shrink main area / column" })
-    hl.bind("SUPER + Apostrophe", function() resizeMain("+") end, { repeating = true, description = "Window: Grow main area / column" })
-    hl.bind("SUPER + Backslash", hl.dsp.layout("swapwithmaster"), { description = "Window: Swap with main" })
-  '';
 in
 {
   imports = [
@@ -140,7 +99,7 @@ in
       home.sessionVariables.QT_QPA_PLATFORMTHEME = lib.mkForce "kde";
       home.activation.illogicalTweaks = lib.hm.dag.entryAfter [ "copyIllogicalImpulseConfigs" ] ''
         run sed -i 's/"QT_QPA_PLATFORMTHEME", "qt6ct"/"QT_QPA_PLATFORMTHEME", "kde"/' "$HOME/.config/hypr/custom/env.lua"
-        cat ${layoutsLua} >> "$HOME/.config/hypr/custom/keybinds.lua"
+        cat ${./layouts.lua} >> "$HOME/.config/hypr/custom/keybinds.lua"
       '';
 
       gtk.theme = {
