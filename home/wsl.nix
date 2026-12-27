@@ -1,4 +1,4 @@
 {
-  imports = [ ./terminal.nix ];
+  imports = [ ./linux.nix ];
   home.username = "nixos";
 }

@@ -37,20 +37,36 @@
     inputs.nixpkgs.follows = "nixpkgs";
     inputs.dotfiles.follows = "end4-dots";
   };
-  inputs.strata-src = {
-    url = "github:Niko1221/Strata";
-    flake = false;
-  };
   inputs.learnharness = {
     url = "github:amosblomqvist/learnharness";
     flake = false;
   };
-  inputs.vodka-src = {
-    url = "git+https://git.gtahub.st/skuza/vodka?ref=refs/tags/v0.7.7";
+  inputs.rust-overlay = {
+    url = "github:oxalica/rust-overlay";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
+  inputs.americas-launcher-src = {
+    url = "github:isaac-btw/AmericasLauncher-linux";
     flake = false;
   };
-  inputs.vodka-core = {
-    url = "path:/home/nixos/.local/share/vodka-core/vodka.exe";
+  inputs.vodka-src = {
+    url = "git+https://git.gtahub.st/github/skuza-oss--vodka";
+    flake = false;
+  };
+  inputs.vodka-continued-src = {
+    url = "git+https://git.gtahub.st/ClemEsBot1/vodka-continued";
+    flake = false;
+  };
+  inputs.xone-src = {
+    url = "github:dlundqvist/xone";
+    flake = false;
+  };
+  inputs.google-sans-flex = {
+    url = "https://raw.githubusercontent.com/google/fonts/main/ofl/googlesansflex/GoogleSansFlex%5BROND%2Copsz%2Cslnt%2Cwdth%2Cwght%5D.ttf";
+    flake = false;
+  };
+  inputs.space-grotesk = {
+    url = "https://raw.githubusercontent.com/google/fonts/main/ofl/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf";
     flake = false;
   };
   inputs.secrets = {

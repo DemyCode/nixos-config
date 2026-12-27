@@ -4,6 +4,8 @@
     ./core.nix
     ./bluetooth.nix
     inputs.hints.nixosModules.default
+    inputs.home-manager.nixosModules.home-manager
+    inputs.nix-index-database.nixosModules.nix-index
   ];
   networking.hostName = "nixos";
   programs.nix-ld.enable = true;
@@ -21,6 +23,14 @@
   virtualisation.docker.enable = true;
   systemd.coredump.settings.Coredump.MaxUse = "2G";
   system.stateVersion = "24.11";
+
+  home-manager = {
+    useGlobalPkgs = true;
+    useUserPackages = true;
+    backupFileExtension = "bak";
+    overwriteBackup = true;
+    extraSpecialArgs = { inherit inputs; };
+  };
 
   services.hints = {
     enable = false;

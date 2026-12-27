@@ -56,16 +56,7 @@
           pillow
           ipython
           pip
-          (buildPythonPackage rec {
-            pname = "jupyter_client";
-            version = "8.6.3";
-            format = "wheel";
-            src = fetchPypi {
-              inherit pname version;
-              sha256 = "sha256-NbOglHxKbp1Ynrl9fUzV6Q+RDucxAWEfASg3Mr1tlBk=";
-            };
-            doCheck = false;
-          })
+          jupyter-client
         ]
       ))
       docker

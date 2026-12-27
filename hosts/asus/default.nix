@@ -3,7 +3,6 @@
   imports = [
     ../../modules/nixos/hardware/amd.nix
     ../../modules/nixos/workstation.nix
-    ../../modules/nixos/home-manager.nix
   ];
 
   boot.initrd.availableKernelModules = [
@@ -25,8 +24,6 @@
     ];
   };
   swapDevices = [ { device = "/dev/disk/by-uuid/e9dd4d5c-c267-40ed-a3aa-56eea2a8e539"; } ];
-
-  home-manager.users.nixos = ../../home/desktop.nix;
 
   services.displayManager.gdm.enable = true;
   services.desktopManager.gnome.enable = true;

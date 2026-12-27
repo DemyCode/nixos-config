@@ -3,9 +3,9 @@
   imports = [
     ./system.nix
     ../../modules/nixos/sddm.nix
-    ../../modules/nixos/home-manager.nix
   ];
   services.desktopManager.plasma6.enable = true;
+  programs.kde-pim.enable = false;
   environment.systemPackages =
     (with pkgs.kdePackages; [
       discover
@@ -96,7 +96,6 @@
     }:
     {
       imports = [
-        ../../home/desktop.nix
         inputs.plasma-manager.homeModules.plasma-manager
       ];
 

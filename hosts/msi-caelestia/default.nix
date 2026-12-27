@@ -2,7 +2,6 @@
 {
   imports = [
     ../msi/system.nix
-    ../../modules/nixos/home-manager.nix
   ];
 
   programs.hyprland.enable = true;
@@ -16,7 +15,6 @@
     { pkgs, inputs, ... }:
     {
       imports = [
-        ../../home/desktop.nix
         inputs.caelestia-shell.homeManagerModules.default
       ];
 

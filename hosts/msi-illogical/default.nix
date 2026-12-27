@@ -1,22 +1,8 @@
-{ pkgs, ... }:
-let
-  googleFonts = "https://raw.githubusercontent.com/google/fonts/5026800714d07231937d92eb4cceabf06e05d74e/ofl";
-  googleSansFlex = pkgs.fetchurl {
-    name = "GoogleSansFlex.ttf";
-    url = "${googleFonts}/googlesansflex/GoogleSansFlex%5BROND%2Copsz%2Cslnt%2Cwdth%2Cwght%5D.ttf";
-    sha256 = "1fkp79wc5k0f5gwik0y9rq47q2p448mx9klkqn55wzc5k03pgb59";
-  };
-  spaceGrotesk = pkgs.fetchurl {
-    name = "SpaceGrotesk.ttf";
-    url = "${googleFonts}/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf";
-    sha256 = "0wlzszxzq3wp6mjh7rv363m1lkzh3rskfh8z1xf6yhwkzkhnvbdc";
-  };
-in
+{ pkgs, inputs, ... }:
 {
   imports = [
     ../msi/system.nix
     ../../modules/nixos/sddm.nix
-    ../../modules/nixos/home-manager.nix
   ];
 
   nixpkgs.overlays = [
@@ -55,8 +41,8 @@ in
     nerd-fonts.ubuntu
     nerd-fonts.jetbrains-mono
     (runCommand "illogical-impulse-fonts" { } ''
-      install -Dm444 ${googleSansFlex} $out/share/fonts/truetype/GoogleSansFlex.ttf
-      install -Dm444 ${spaceGrotesk} $out/share/fonts/truetype/SpaceGrotesk.ttf
+      install -Dm444 ${inputs.google-sans-flex} $out/share/fonts/truetype/GoogleSansFlex.ttf
+      install -Dm444 ${inputs.space-grotesk} $out/share/fonts/truetype/SpaceGrotesk.ttf
     '')
   ];
 
@@ -70,7 +56,6 @@ in
     }:
     {
       imports = [
-        ../../home/desktop.nix
         (import "${inputs.illogical-flake}/home-module.nix" {
           inherit config lib pkgs;
           inputs = inputs.illogical-flake.inputs // {
