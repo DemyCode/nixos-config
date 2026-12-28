@@ -37,6 +37,10 @@
     inputs.nixpkgs.follows = "nixpkgs";
     inputs.dotfiles.follows = "end4-dots";
   };
+  inputs.strata-src = {
+    url = "github:Niko1221/Strata";
+    flake = false;
+  };
   inputs.learnharness = {
     url = "github:amosblomqvist/learnharness";
     flake = false;
@@ -135,6 +139,19 @@
         jovyan = home ./home/jovyan.nix;
         mehdibekhtaoui = home ./home/mehdibekhtaoui.nix;
       };
+
+      packages.x86_64-linux =
+        let
+          pkgs = pkgsFor "x86_64-linux";
+        in
+        {
+          strata = pkgs.callPackage ./pkgs/strata {
+            src = inputs.strata-src;
+            context = 131072;
+            kvGrow = true;
+          };
+          strata-qwen4 = pkgs.callPackage ./pkgs/strata/qwen4.nix { src = inputs.strata-src; };
+        };
 
       devShells = nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-darwin" ] shell;
 
