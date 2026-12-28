@@ -151,18 +151,6 @@ in
         nativeBuildInputs = [ makeWrapper ];
         postBuild = "wrapProgram $out/bin/prismlauncher --set __GL_THREADED_OPTIMIZATIONS 0";
       })
-      (callPackage ../../pkgs/americas-launcher { src = inputs.americas-launcher-src; })
-      (callPackage ../../pkgs/vodka {
-        inherit rust-bin;
-        src = inputs.vodka-src;
-        name = "vodka";
-        desktopName = "VODKA";
-        program = "vodka.exe";
-        launcherProgram = "vodka-launcher";
-        pnpmHash = "sha256-VK0AMRrvx1mAc5OQN1TMB4GBZIAZ98DwFvudVzgaXJY=";
-        app = "$HOME/.local/share/vodka-app";
-        environment = "export LARP_VIEW_AGE=1";
-      })
       (callPackage ../../pkgs/vodka {
         inherit rust-bin;
         src = inputs.vodka-continued-src;

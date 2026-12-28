@@ -1,21 +1,5 @@
 {
   "nodes": {
-    "americas-launcher-src": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1797189081,
-        "narHash": "sha256-ELxAwKIW3Oah9FouRMYxVDBvXRQ4iWoBfpUi3gLnKUI=",
-        "owner": "isaac-btw",
-        "repo": "AmericasLauncher-linux",
-        "rev": "c7a962f36a353240f7dcbca572e6d9c706b598b7",
-        "type": "github"
-      },
-      "original": {
-        "owner": "isaac-btw",
-        "repo": "AmericasLauncher-linux",
-        "type": "github"
-      }
-    },
     "caelestia-cli": {
       "inputs": {
         "caelestia-lib": [
@@ -594,7 +578,6 @@
     },
     "root": {
       "inputs": {
-        "americas-launcher-src": "americas-launcher-src",
         "caelestia-dots": "caelestia-dots",
         "caelestia-shell": "caelestia-shell",
         "dms": "dms",
@@ -615,7 +598,6 @@
         "space-grotesk": "space-grotesk",
         "strata-src": "strata-src",
         "vodka-continued-src": "vodka-continued-src",
-        "vodka-src": "vodka-src",
         "xone-src": "xone-src"
       }
     },
@@ -694,22 +676,6 @@
       "original": {
         "type": "git",
         "url": "https://git.gtahub.st/ClemEsBot1/vodka-continued"
-      }
-    },
-    "vodka-src": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1797915181,
-        "narHash": "sha256-evFoLsNCdO1joh1R5ZhCrKk+cQpZ7oMpjFy813g2Tos=",
-        "ref": "refs/heads/main",
-        "rev": "e71f45ab581e2a6e4562e3dd4413ee72a29add5b",
-        "revCount": 909,
-        "type": "git",
-        "url": "https://git.gtahub.st/github/skuza-oss--vodka"
-      },
-      "original": {
-        "type": "git",
-        "url": "https://git.gtahub.st/github/skuza-oss--vodka"
       }
     },
     "xone-src": {

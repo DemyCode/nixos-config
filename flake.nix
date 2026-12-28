@@ -49,14 +49,6 @@
     url = "github:oxalica/rust-overlay";
     inputs.nixpkgs.follows = "nixpkgs";
   };
-  inputs.americas-launcher-src = {
-    url = "github:isaac-btw/AmericasLauncher-linux";
-    flake = false;
-  };
-  inputs.vodka-src = {
-    url = "git+https://git.gtahub.st/github/skuza-oss--vodka";
-    flake = false;
-  };
   inputs.vodka-continued-src = {
     url = "git+https://git.gtahub.st/ClemEsBot1/vodka-continued";
     flake = false;
